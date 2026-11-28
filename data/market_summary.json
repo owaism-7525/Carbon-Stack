@@ -1,0 +1,212 @@
+{
+ "source": "Verra public registry retirement records, 25 Jan 2018 to 25 Nov 2026 (authors' analysis)",
+ "retirements": 30410,
+ "tonnes": 159719614.0,
+ "named_buyers": 5363,
+ "median_total_per_named_buyer_t": 177.0,
+ "top10_share_named_tonnes": 0.4253,
+ "share_retirements_le_100t": 0.4829,
+ "share_tonnes_le_100t": 0.002,
+ "buckets": [
+  {
+   "label": "1-10 t",
+   "share_retirements": 0.2644,
+   "share_tonnes": 0.0002
+  },
+  {
+   "label": "11-100 t",
+   "share_retirements": 0.2186,
+   "share_tonnes": 0.0019
+  },
+  {
+   "label": "101-1,000 t",
+   "share_retirements": 0.2511,
+   "share_tonnes": 0.0194
+  },
+  {
+   "label": "1,001-10,000 t",
+   "share_retirements": 0.1869,
+   "share_tonnes": 0.1311
+  },
+  {
+   "label": "over 10,000 t",
+   "share_retirements": 0.0791,
+   "share_tonnes": 0.8475
+  }
+ ],
+ "top_buyers": [
+  {
+   "name": "Eni Upstream",
+   "tonnes": 11355325.0,
+   "share": 0.1605
+  },
+  {
+   "name": "Shell",
+   "tonnes": 3579713.0,
+   "share": 0.0506
+  },
+  {
+   "name": "AUDI AG",
+   "tonnes": 3234459.0,
+   "share": 0.0457
+  },
+  {
+   "name": "Greenchoice",
+   "tonnes": 2785427.0,
+   "share": 0.0394
+  },
+  {
+   "name": "Guccio Gucci Spa",
+   "tonnes": 2035000.0,
+   "share": 0.0288
+  },
+  {
+   "name": "Volkswagen Marke Pkw",
+   "tonnes": 1864323.0,
+   "share": 0.0264
+  },
+  {
+   "name": "Yamato Transport Co., Ltd.",
+   "tonnes": 1534780.0,
+   "share": 0.0217
+  },
+  {
+   "name": "Eni Plenitude SpA Societ\u00e0 Benefit",
+   "tonnes": 1448668.0,
+   "share": 0.0205
+  },
+  {
+   "name": "ENERGY Joburg RF (PTY) Ltd ac no: 100007",
+   "tonnes": 1145424.0,
+   "share": 0.0162
+  },
+  {
+   "name": "Gucci",
+   "tonnes": 1100000.0,
+   "share": 0.0156
+  }
+ ],
+ "sectors": [
+  {
+   "sector": "Oil, gas & fuels",
+   "retirements": 377,
+   "tonnes": 18825588.0,
+   "median_t": 4500.0
+  },
+  {
+   "sector": "Other named company / organisation",
+   "retirements": 7748,
+   "tonnes": 9795284.0,
+   "median_t": 98.0
+  },
+  {
+   "sector": "Consumer goods, retail, food & beverage",
+   "retirements": 383,
+   "tonnes": 8718193.0,
+   "median_t": 2500.0
+  },
+  {
+   "sector": "Automotive & transport equipment",
+   "retirements": 136,
+   "tonnes": 7747721.0,
+   "median_t": 3561.5
+  },
+  {
+   "sector": "Utilities & power",
+   "retirements": 313,
+   "tonnes": 6161218.0,
+   "median_t": 2292.0
+  },
+  {
+   "sector": "Finance & insurance",
+   "retirements": 827,
+   "tonnes": 4704675.0,
+   "median_t": 360.0
+  },
+  {
+   "sector": "Manufacturing & industrial",
+   "retirements": 623,
+   "tonnes": 2803906.0,
+   "median_t": 297.0
+  },
+  {
+   "sector": "Aviation & aerospace",
+   "retirements": 469,
+   "tonnes": 2754422.0,
+   "median_t": 440.0
+  },
+  {
+   "sector": "Technology & software",
+   "retirements": 205,
+   "tonnes": 2663023.0,
+   "median_t": 182.0
+  },
+  {
+   "sector": "Logistics, shipping & transport",
+   "retirements": 286,
+   "tonnes": 2613412.0,
+   "median_t": 241.0
+  },
+  {
+   "sector": "Professional services & consulting",
+   "retirements": 205,
+   "tonnes": 1385446.0,
+   "median_t": 200.0
+  },
+  {
+   "sector": "Public sector, NGO & education",
+   "retirements": 366,
+   "tonnes": 1038932.0,
+   "median_t": 549.0
+  }
+ ],
+ "yearly": [
+  {
+   "year": 2018,
+   "retirements": 1952,
+   "tonnes": 6322229.0
+  },
+  {
+   "year": 2019,
+   "retirements": 2979,
+   "tonnes": 11916986.0
+  },
+  {
+   "year": 2020,
+   "retirements": 3136,
+   "tonnes": 16536906.0
+  },
+  {
+   "year": 2021,
+   "retirements": 3528,
+   "tonnes": 31472055.0
+  },
+  {
+   "year": 2022,
+   "retirements": 3747,
+   "tonnes": 23397091.0
+  },
+  {
+   "year": 2023,
+   "retirements": 3684,
+   "tonnes": 19729932.0
+  },
+  {
+   "year": 2024,
+   "retirements": 3843,
+   "tonnes": 18891472.0
+  },
+  {
+   "year": 2025,
+   "retirements": 3589,
+   "tonnes": 14389368.0
+  },
+  {
+   "year": 2026,
+   "retirements": 3952,
+   "tonnes": 17063575.0
+  }
+ ],
+ "pakistan_retirements": 47,
+ "pakistan_tonnes": 43938.0
+}

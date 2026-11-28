@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarbonStack Prototype</title>
+<style>
+:root{--ink:#0B2016;--body:#2B4236;--acc:#0B5E36;--lt:#8EE6B4;--bg:#F2F7F3;--card:#fff;--line:#C9DACF;--bad:#8A1C1C;--badbg:#FBEAEA;--okbg:#E3F3E8;--warn:#6B4E00;--warnbg:#FFF4D6}
+@media (prefers-color-scheme:dark){:root{--ink:#EAF5EE;--body:#C5D8CC;--acc:#8EE6B4;--lt:#0B5E36;--bg:#0C1A12;--card:#12261A;--line:#2A4535;--bad:#FFB4B4;--badbg:#3A1717;--okbg:#14301F;--warn:#FFE08A;--warnbg:#33290A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#0B2016;color:#fff;padding:18px 16px}
+header h1{margin:0;font:600 24px Georgia,"Times New Roman",serif;letter-spacing:.2px}
+header p{margin:4px 0 0;color:#B9D9C5;font-size:14px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.banner{background:var(--warnbg);color:var(--warn);border-bottom:1px solid var(--line);padding:10px 16px;font-size:14px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin:18px 0 8px}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--body);padding:9px 14px;border-radius:8px;cursor:pointer;font:600 14px inherit}
+nav button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+@media (prefers-color-scheme:dark){nav button[aria-selected=true]{color:#0B2016}}
+.panel{display:none}.panel.on{display:block}
+h2{color:var(--ink);font:600 22px Georgia,serif;margin:18px 0 8px}
+h3{color:var(--ink);font-size:16px;margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tag{display:inline-block;font:600 12px inherit;letter-spacing:.4px;padding:2px 8px;border-radius:999px;background:var(--okbg);color:var(--acc);margin-right:6px}
+.tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:var(--warnbg);color:var(--warn)}
+.price{font:600 26px Georgia,serif;color:var(--ink)}
+.muted{color:var(--body);opacity:.85;font-size:14px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;max-width:100%}
+button.act{background:var(--acc);color:#fff;border:0;padding:9px 14px;border-radius:8px;font:600 14px inherit;cursor:pointer}
+@media (prefers-color-scheme:dark){button.act{color:#0B2016}}
+button.sec{background:transparent;color:var(--acc);border:1px solid var(--acc);padding:8px 13px;border-radius:8px;font:600 14px inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink);font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.box{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line)}
+.err{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.good{background:var(--okbg);border-color:var(--acc)}
+.bar{height:16px;border-radius:4px;background:var(--acc);min-width:2px}
+.bar.l{background:var(--lt)}
+.bars td{border:0;padding:3px 8px}
+ol.steps{padding-left:20px;margin:6px 0}
+ol.steps li{margin:3px 0}
+a{color:var(--acc)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+footer{padding:26px 16px;color:var(--body);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>CarbonStack</h1><p>Carbon credit marketplace prototype: compliance gate, registry sync and on-chain tokens</p></div></header>
+<div class="banner"><div class="wrap" id="banner">Loading…</div></div>
+
+<div class="wrap">
+<nav role="tablist" id="tabs">
+  <button role="tab" data-t="market" aria-selected="true">Marketplace</button>
+  <button role="tab" data-t="gate" aria-selected="false">Compliance</button>
+  <button role="tab" data-t="analysis" aria-selected="false">Market analysis</button>
+  <button role="tab" data-t="chain" aria-selected="false">On-chain</button>
+</nav>
+
+<section class="panel on" id="p-market">
+  <h2>Listings</h2>
+  <p class="muted">Dummy projects on a mock registry. Route C credits exist as tokens that the platform mints against registry custody with the registry's written consent. Route B credits are tokens the registry itself issued; the platform only burns them. Route A credits are retired at the registry first, then certified on-chain. Buyer fee is shown before you pay. Sellers pay nothing.</p>
+  <div class="grid" id="listings"></div>
+  <div id="orderOut"></div>
+</section>
+
+<section class="panel" id="p-gate">
+  <h2>Country gate</h2>
+  <p class="muted">Every quote and order passes this check. A country with no policy row is refused: the gate fails closed.</p>
+  <div class="card">
+    <div class="row">
+      <label>Project country <input id="gHost" value="PK" size="3" maxlength="2"></label>
+      <label>Lane <select id="gLane"><option value="retire_first">Route A: retire first</option><option value="token_allowed">Route C: platform-minted token</option><option value="registry_token">Route B: registry-issued token</option></select></label>
+      <label>Buyer country <input id="gBuyer" value="DE" size="3" maxlength="2"></label>
+      <button class="act" id="gGo">Check</button>
+    </div>
+    <p class="muted">Try PK, KE, DE (sandbox rows), IN (blocked), GH (authorization missing) or ZZ (no row).</p>
+    <div id="gOut"></div>
+  </div>
+  <h3>Policy table (sandbox rows)</h3>
+  <div class="card" style="overflow-x:auto"><table id="policyTbl"></table></div>
+  <h3>What a Pakistani developer keeps</h3>
+  <div class="card">
+    <p class="muted">Pakistan Policy Guidelines for Trading in Carbon Markets (2024), Obligatory Fees: 5% of credits at source, 12% Corresponding Adjustment Fee on net revenue, 1% administrative cost on gross revenue, stated for all projects. Worst case: all three apply. CarbonStack adds 0% on the seller side.</p>
+    <div class="row">
+      <label>Credits issued (t) <input id="dIss" type="number" value="100" min="1" style="width:100px"></label>
+      <label>Share sold (%) <input id="dSold" type="number" value="95" min="1" max="100" style="width:80px"></label>
+      <label>Price (USD/t) <input id="dPrice" type="number" value="29" min="1" style="width:90px"></label>
+      <label>Seller fee (%) <input id="dFee" type="number" value="0" min="0" max="20" style="width:80px"></label>
+    </div>
+    <div id="dOut"></div>
+  </div>
+</section>
+
+<section class="panel" id="p-analysis">
+  <h2>Market analysis</h2>
+  <p class="muted" id="aSrc"></p>
+  <div class="grid" id="aStats"></div>
+  <div class="two">
+    <div class="card"><h3>Retirement size: share of retirements vs share of tonnes</h3><table class="bars" id="aBuckets"></table></div>
+    <div class="card"><h3>Ten largest named buyers (share of named tonnes)</h3><table class="bars" id="aBuyers"></table></div>
+  </div>
+  <div class="card" style="margin-top:14px;overflow-x:auto"><h3>By buyer sector</h3><table id="aSectors"></table></div>
+  <div class="card" style="margin-top:14px"><h3>Why 0% from sellers and 4% from buyers</h3>
+    <p class="muted">The seller already carries the cost of reaching market (validation, verification, registry fees and Pakistan's deductions). The buyer receives the service: quote, registry retirement, public certificate and country check. The fee is shown in every quote.</p>
+    <div class="row"><label>Order size (t) <input id="fT" type="number" value="47" style="width:80px"></label>
+      <label>Price (USD/t) <input id="fP" type="number" value="29" style="width:80px"></label>
+      <label>Buyer fee (%) <input id="fB" type="number" value="4" step="0.5" style="width:80px"></label>
+      <label>Fixed cost (USD/month) <input id="fF" type="number" value="1500" style="width:100px"></label></div>
+    <div id="fOut"></div>
+    <p class="muted">Assumes card cost of 2.9% + 0.30 USD on the total paid. A planning hypothesis, not a measured result.</p>
+  </div>
+</section>
+
+<section class="panel" id="p-chain">
+  <h2>On-chain</h2>
+  <div id="cInfo"></div>
+  <h3>Token series</h3>
+  <div class="card" style="overflow-x:auto"><table id="cSeries"></table></div>
+  <div class="row"><button class="sec" id="cRecon">Run reconciliation and anchor on-chain</button></div>
+  <div id="cRecOut"></div>
+  <h3>Recent transactions</h3>
+  <div class="card" style="overflow-x:auto"><table id="cTx"></table></div>
+</section>
+</div>
+<footer>Academic prototype. Dummy data, mock registry, test network. Not a registry, verifier or rating agency. No real credits or money.</footer>
+
+<script>
+const BUYER = "demo-buyer-key", ADMIN = "demo-admin-key";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const usd = n => "$" + Number(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const pct = n => (n * 100).toFixed(1) + "%";
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+let CHAIN = null, POLICY = [];
+
+async function api(path, {method = "GET", body, key, headers = {}} = {}) {
+  const h = {...headers}; if (key) h["X-API-Key"] = key; if (body) h["Content-Type"] = "application/json";
+  const r = await fetch(path, {method, headers: h, body: body ? JSON.stringify(body) : undefined});
+  const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = {raw: t}; }
+  if (!r.ok) throw new Error(j.error || j.detail || t || r.statusText);
+  return j;
+}
+const txLink = h => !h ? "" : (CHAIN && CHAIN.explorer_url && String(h).startsWith("0x")) ? `<a href="${CHAIN.explorer_url}/tx/${esc(h)}" target="_blank" rel="noopener" class="mono">${esc(String(h).slice(0, 14))}…</a>` : `<span class="mono" title="${esc(h)}">${esc(String(h).slice(0, 18))}…</span>`;
+
+// ---- tabs
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.t));
+  if (b.dataset.t === "chain") loadChain(); });
+
+// ---- banner and listings
+function gateBadge(l) {
+  const row = POLICY.find(p => p.country_code === l.host_country);
+  const flag = l.lane === "retire_first" ? "sell_retire_first" : "sell_token_lane";
+  if (!row) return `<span class="tag bad">gate: no policy row</span>`;
+  if (!row[flag]) return `<span class="tag bad">gate: lane not allowed</span>`;
+  if (row.authorization_required && !row.authorization_ref) return `<span class="tag bad">gate: authorization missing</span>`;
+  return `<span class="tag">gate: passed for ${esc(l.host_country)}</span>`;
+}
+async function loadAll() {
+  [CHAIN, POLICY] = await Promise.all([api("/chain"), api("/policy")]);
+  $("#banner").innerHTML = CHAIN.simulated
+    ? `<b>Simulated chain.</b> No real blockchain is attached: transaction hashes start with <span class="mono">sim:</span>. Dummy data only.`
+    : `<b>Test network:</b> ${esc(CHAIN.name)} (chain id ${CHAIN.chain_id}). Dummy data only, no real value. ${CHAIN.explorer_url ? 'Transaction links open the block explorer.' : 'This is a local test node, so there is no public explorer.'}`;
+  const ls = await api("/listings");
+  $("#listings").innerHTML = ls.map(l => {
+    const s = (CHAIN.series || []).find(s => l.lane !== "retire_first" && l.project === s.project);
+    const live = s ? (s.onchain ? s.onchain.liveSupply : (s.minted_units - s.burned_units)) : null;
+    return `<div class="card" data-id="${l.id}">
+      <div><span class="tag">${({retire_first: "Route A: retire first", registry_token: "Route B: registry-issued token", token_allowed: "Route C: platform-minted token"})[l.lane] || l.lane}</span>${gateBadge(l)}</div>
+      <h3>${esc(l.project)}</h3>
+      <div class="muted">${esc(l.registry)} · ${esc(l.host_country)} · vintage ${l.vintage_year} · ${esc(l.credit_class)}</div>
+      <div class="price">${usd(l.ask_price_usd)} <span class="muted">per tonne</span></div>
+      <div class="muted">${Number(l.available_t).toLocaleString()} t available · minimum order ${l.min_order_t} t</div>
+      ${l.reference ? `<div class="muted">Price evidence: ${usd(l.reference.low)} to ${usd(l.reference.high)} (${l.reference.observations} dummy observations)</div>` : ""}
+      ${s ? `<div class="muted">Registry consent <span class="mono">${esc(s.consent_ref)}</span> · token id <span class="mono">${esc(String(s.token_id).slice(0, 10))}…</span> · live supply ${Number(live).toLocaleString()} t ${s.onchain ? "(read from chain)" : "(simulated)"}</div>` : ""}
+      <div class="row"><button class="act buy">Buy</button></div>
+      <div class="buybox"></div></div>`; }).join("");
+}
+document.addEventListener("click", async e => {
+  const buy = e.target.closest("button.buy"); if (!buy) return;
+  const card = buy.closest(".card"), box = card.querySelector(".buybox");
+  if (box.innerHTML) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="box">
+    <div class="row"><label>Tonnes <input class="q" type="number" min="1" value="2" style="width:90px"></label>
+    <label>Retire for <input class="b" value="Acme GmbH" style="width:180px"></label></div>
+    <div class="row"><label>Registry behaviour <select class="f"><option value="">works normally</option><option value="reject">rejects the retirement</option><option value="timeout_after_retire">retires, then reply is lost</option></select></label></div>
+    <div class="row"><button class="sec quote">Get quote</button><button class="act pay" disabled>Pay (sandbox) and retire</button></div>
+    <div class="qout"></div></div>`;
+});
+document.addEventListener("click", async e => {
+  const qb = e.target.closest("button.quote"); if (!qb) return;
+  const card = qb.closest(".card"), q = card.querySelector(".q").value, out = card.querySelector(".qout");
+  try {
+    const j = await api("/quotes", {method: "POST", key: BUYER, body: {listing_id: card.dataset.id, qty_t: q}});
+    card.dataset.quote = j.quote_id; card.querySelector(".pay").disabled = false;
+    out.innerHTML = `<div class="box good"><table>
+      <tr><td>Credits (${j.qty_t} t × ${usd(j.unit_price_usd)})</td><td>${usd(j.gross_usd)}</td></tr>
+      <tr><td>Buyer service fee (4%, shown before you pay)</td><td>${usd(j.buyer_fee_usd)}</td></tr>
+      <tr><td><b>Total you pay</b></td><td><b>${usd(j.total_usd)}</b></td></tr>
+      <tr><td>Seller fee</td><td>${usd(0)} (0%)</td></tr></table>
+      <div class="muted">Country gate passed. Quote valid for 15 minutes.</div></div>`;
+  } catch (err) { card.querySelector(".pay").disabled = true; out.innerHTML = `<div class="box err"><b>Refused:</b> ${esc(err.message)}</div>`; }
+});
+document.addEventListener("click", async e => {
+  const pb = e.target.closest("button.pay"); if (!pb) return;
+  const card = pb.closest(".card"), out = $("#orderOut"); pb.disabled = true;
+  out.innerHTML = `<div class="box">Placing order, paying in the sandbox and settling… on a real test network this takes a few seconds per transaction.</div>`;
+  try {
+    const fail = card.querySelector(".f").value;
+    if (fail) await api("/admin/sandbox/registry/fail-next", {method: "POST", key: ADMIN, body: {mode: fail}});
+    const o = await api("/orders", {method: "POST", key: BUYER, headers: {"Idempotency-Key": uuid()}, body: {quote_id: card.dataset.quote, beneficiary_name: card.querySelector(".b").value, retirement_reason: "Scope 3 offset"}});
+    const p = await api(`/orders/${o.id}/pay`, {method: "POST", key: BUYER, body: {method: "card"}});
+    await showOrder(o.id, p);
+    await loadAll();
+  } catch (err) { out.innerHTML = `<div class="box err"><b>Failed:</b> ${esc(err.message)}</div>`; }
+});
+async function showOrder(id, pay) {
+  const o = await api(`/orders/${id}`, {key: BUYER});
+  const txs = (await api("/chain/transactions")).filter(t => t.order_id === id);
+  const ok = o.status === "released";
+  $("#orderOut").innerHTML = `<h2>Order ${esc(o.status)}</h2><div class="card">
+    <div class="muted">Order ${esc(id)}</div>
+    <h3>Timeline</h3><ol class="steps">${o.events.map(e => `<li><b>${esc(e.to_status)}</b> <span class="muted">${esc(e.actor)}</span></li>`).join("")}</ol>
+    ${o.allocation ? `<h3>Registry serials</h3><div class="mono">${esc(o.allocation.serial_from)} → ${esc(o.allocation.serial_to)} (${o.allocation.qty_t} t, ${esc(o.allocation.status)})</div>` : ""}
+    <h3>On-chain transactions for this order</h3>
+    ${txs.length ? `<table><tr><th>Step</th><th>Tonnes</th><th>Transaction</th></tr>${txs.map(t => `<tr><td>${esc(t.kind)}</td><td>${t.units ?? ""}</td><td>${txLink(t.tx_hash)}</td></tr>`).join("")}</table>` : `<div class="muted">No token transactions (Route A retires at the registry, then issues a certificate).</div>`}
+    ${o.certificate ? `<h3>Certificate</h3><div class="muted">Non-transferable token ${esc(o.certificate.soulbound_token_id)} · ${txLink(o.certificate.tx_hash)} · PDF hash <span class="mono">${esc(String(o.certificate.pdf_sha256).slice(0, 16))}…</span></div>
+      <div class="row"><button class="sec" id="certBtn">Open certificate PDF</button></div>` : ""}
+    ${!ok ? `<div class="box err">Order did not complete: ${esc(o.status)}. ${o.status === "refunded" ? "The buyer was refunded and any locked tokens were returned." : o.status === "manual_review" ? "Held for a person: money stays in escrow." : ""}</div>` : ""}
+  </div>`;
+  const cb = $("#certBtn"); if (cb) cb.onclick = async () => { const r = await fetch(`/orders/${id}/certificate`, {headers: {"X-API-Key": BUYER}}); window.open(URL.createObjectURL(await r.blob())); };
+  $("#orderOut").scrollIntoView({behavior: "smooth"});
+}
+
+// ---- compliance
+$("#gGo").onclick = async () => {
+  const q = new URLSearchParams({host: $("#gHost").value, lane: $("#gLane").value, buyer: $("#gBuyer").value});
+  try { const j = await api("/gate?" + q);
+    $("#gOut").innerHTML = `<div class="box ${j.allowed ? "good" : "err"}"><b>${j.allowed ? "ALLOWED" : "REFUSED"}</b><ol class="steps">${j.checks.map(c => `<li>${c.ok ? "✔" : "✘"} ${esc(c.name)} <span class="muted">(${esc(c.detail)})</span></li>`).join("")}</ol></div>`;
+  } catch (err) { $("#gOut").innerHTML = `<div class="box err">${esc(err.message)}</div>`; }
+};
+function renderPolicy() {
+  $("#policyTbl").innerHTML = `<tr><th>Country</th><th>Sell in token lanes (B, C)</th><th>Sell on Route A</th><th>Buy</th><th>Authorization</th><th>Basis</th></tr>` +
+    POLICY.map(p => `<tr><td>${esc(p.country_code)}</td><td>${p.sell_token_lane ? "yes" : "no"}</td><td>${p.sell_retire_first ? "yes" : "no"}</td><td>${p.buy_allowed ? "yes" : "no"}</td><td>${p.authorization_required ? (esc(p.authorization_ref) || "required, missing") : "not required"}</td><td class="muted">${esc(p.basis)}</td></tr>`).join("");
+}
+function renderDev() {
+  const iss = +$("#dIss").value, sold = +$("#dSold").value / 100, price = +$("#dPrice").value, fee = +$("#dFee").value / 100;
+  const gross = iss * sold * price, ours = gross * fee, admin = gross * 0.01, caf = (gross - ours) * 0.12, keep = gross - ours - admin - caf;
+  const full = iss * price;
+  $("#dOut").innerHTML = `<table><tr><td>Gross sales</td><td>${usd(gross)}</td></tr>
+    <tr><td>CarbonStack seller fee (${(fee * 100).toFixed(0)}%)</td><td>${usd(ours)}</td></tr>
+    <tr><td>Administrative cost, 1% of gross</td><td>${usd(admin)}</td></tr>
+    <tr><td>Corresponding Adjustment Fee, 12% of net revenue</td><td>${usd(caf)}</td></tr>
+    <tr><td><b>Developer keeps</b></td><td><b>${usd(keep)}</b> (${(keep / full * 100).toFixed(2)}% of the value of all credits issued; the 5% credit deduction is the unsold share)</td></tr></table>`;
+}
+["dIss", "dSold", "dPrice", "dFee"].forEach(i => $("#" + i).addEventListener("input", renderDev));
+
+// ---- analysis
+async function loadAnalysis() {
+  const m = await api("/market/summary");
+  $("#aSrc").textContent = "Source: " + m.source + ".";
+  $("#aStats").innerHTML = [["Retirements analysed", m.retirements.toLocaleString()], ["Named buyers", m.named_buyers.toLocaleString()],
+    ["Median total per named buyer", m.median_total_per_named_buyer_t + " t"], ["Top ten buyers' share of named tonnes", pct(m.top10_share_named_tonnes)],
+    ["Retirements of 100 t or less", pct(m.share_retirements_le_100t) + " of retirements, " + (m.share_tonnes_le_100t * 100).toFixed(1) + "% of tonnes"],
+    ["Pakistan-hosted retirements", m.pakistan_retirements + " (" + Math.round(m.pakistan_tonnes).toLocaleString() + " t)"]]
+    .map(([k, v]) => `<div class="card"><div class="muted">${k}</div><div class="price" style="font-size:22px">${v}</div></div>`).join("");
+  $("#aBuckets").innerHTML = `<tr><th></th><th>Retirements</th><th>Tonnes</th></tr>` + m.buckets.map(b => `<tr><td>${esc(b.label)}</td>
+    <td><div class="bar" style="width:${Math.max(b.share_retirements * 220, 2)}px"></div> ${pct(b.share_retirements)}</td>
+    <td><div class="bar l" style="width:${Math.max(b.share_tonnes * 220, 2)}px"></div> ${(b.share_tonnes * 100).toFixed(1)}%</td></tr>`).join("");
+  const mx = m.top_buyers[0].share;
+  $("#aBuyers").innerHTML = m.top_buyers.map(b => `<tr><td>${esc(b.name)}</td><td><div class="bar" style="width:${b.share / mx * 160}px"></div> ${pct(b.share)}</td></tr>`).join("");
+  $("#aSectors").innerHTML = `<tr><th>Sector</th><th>Retirements</th><th>Tonnes</th><th>Median retirement (t)</th></tr>` +
+    m.sectors.map(s => `<tr><td>${esc(s.sector)}</td><td>${s.retirements.toLocaleString()}</td><td>${Math.round(s.tonnes).toLocaleString()}</td><td>${s.median_t.toLocaleString()}</td></tr>`).join("");
+  renderFee();
+}
+function renderFee() {
+  const t = +$("#fT").value, p = +$("#fP").value, b = +$("#fB").value / 100, fixed = +$("#fF").value;
+  const gross = t * p, fee = gross * b, psp = (gross + fee) * 0.029 + 0.30, net = fee - psp;
+  $("#fOut").innerHTML = `<table><tr><td>Buyer fee per order</td><td>${usd(fee)}</td></tr><tr><td>Card cost per order</td><td>${usd(psp)}</td></tr>
+    <tr><td>Net per order</td><td>${usd(net)}</td></tr>
+    <tr><td><b>Orders per month to break even</b></td><td><b>${net > 0 ? Math.ceil(fixed / net).toLocaleString() : "never (the fee does not cover card cost)"}</b></td></tr></table>`;
+}
+["fT", "fP", "fB", "fF"].forEach(i => $("#" + i).addEventListener("input", renderFee));
+
+// ---- chain tab
+async function loadChain() {
+  CHAIN = await api("/chain");
+  const c = CHAIN.contracts, ex = CHAIN.explorer_url;
+  const addr = a => ex ? `<a href="${ex}/address/${esc(a)}" target="_blank" rel="noopener" class="mono">${esc(a)}</a>` : `<span class="mono">${esc(a)}</span>`;
+  $("#cInfo").innerHTML = `<div class="card"><b>${esc(CHAIN.name)}</b> · chain id ${CHAIN.chain_id} ${CHAIN.simulated ? '<span class="tag warn">simulated</span>' : '<span class="tag">real test network</span>'}
+    ${c ? `<table><tr><td>CarbonCredit (ERC-1155)</td><td>${addr(c.credit)}</td></tr><tr><td>RetirementCertificate (ERC-5192)</td><td>${addr(c.certificate)}</td></tr><tr><td>ReconciliationAnchor</td><td>${addr(c.anchor)}</td></tr></table>` : '<div class="muted">No contracts: run with CHAIN=web3 (see README).</div>'}
+    <div class="muted">Tokens are minted only with the registry\'s written consent and a custody attestation, never above what the registry holds, and are burned when the registry confirms retirement.</div></div>`;
+  $("#cSeries").innerHTML = `<tr><th>Project</th><th>Registry consent</th><th>Token id</th><th>Custody (registry)</th><th>Minted</th><th>Burned</th><th>Live supply</th></tr>` +
+    (CHAIN.series || []).map(s => { const o = s.onchain; return `<tr><td>${esc(s.project)}</td><td>${esc(s.consent_status)}<br><span class="mono">${esc(s.consent_ref)}</span></td><td class="mono">${esc(String(s.token_id).slice(0, 12))}…</td><td>${o ? o.custodyUnits : s.minted_units}</td><td>${o ? o.minted : s.minted_units}</td><td>${o ? o.burned : s.burned_units}</td><td><b>${o ? o.liveSupply : s.minted_units - s.burned_units}</b></td></tr>`; }).join("");
+  const t = await api("/chain/transactions");
+  $("#cTx").innerHTML = `<tr><th>When</th><th>Type</th><th>Tonnes</th><th>Transaction</th></tr>` + (t.length ? t.map(r => `<tr><td class="muted">${esc(String(r.created_at).replace("T", " ").slice(0, 19))}</td><td>${esc(r.kind)}</td><td>${r.units ?? ""}</td><td>${txLink(r.tx_hash)}</td></tr>`).join("") : `<tr><td colspan="4" class="muted">No transactions yet.</td></tr>`);
+}
+$("#cRecon").onclick = async () => {
+  $("#cRecOut").innerHTML = `<div class="box">Running…</div>`;
+  try { const r = await api("/admin/reconcile", {method: "POST", key: ADMIN});
+    $("#cRecOut").innerHTML = `<div class="box ${r.mismatch_count ? "err" : "good"}"><b>${esc(r.status)}</b> · ${r.mismatch_count} mismatch(es) · Merkle root <span class="mono">${esc(String(r.merkle_root).slice(0, 18))}…</span> · anchor ${txLink(r.anchor_tx_hash)}</div>`;
+    loadChain();
+  } catch (err) { $("#cRecOut").innerHTML = `<div class="box err">${esc(err.message)}</div>`; }
+};
+
+loadAll().then(() => { renderPolicy(); renderDev(); loadAnalysis(); }).catch(err => { $("#banner").textContent = "Cannot reach the API: " + err.message; });
+</script>
+</body>
+</html>

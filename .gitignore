@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+var/
+certs/
+node_modules/
+chain/deployments/*.env
+chain/deployments/base-sepolia*
+dbml-error.log
+.env

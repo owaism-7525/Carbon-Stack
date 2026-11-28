@@ -1,0 +1,678 @@
+// CarbonStack database schema (PostgreSQL). Global, carbon credits only.
+// Paste into https://dbdiagram.io to view or export SQL.
+//
+// Conventions
+//  - Quantities are in tonnes CO2e, numeric(18,3). Token unit = 1 tonne.
+//  - Money is in USD, numeric(18,2). Fee rates are in basis points.
+//  - Registries retire whole tonnes only. Direct orders are whole tonnes. Fractional pledges (down to 0.01 t) exist only
+//    inside a programme account, through the partner API. They are retired once they add up to whole tonnes,
+//    under the sponsor's name.
+//  - journal_lines: for every journal_entry, sum(debit) = sum(credit). Enforced by a deferred constraint trigger.
+//  - orders.status only changes through order_events (state machine). No direct updates.
+
+Project CarbonStack {
+  database_type: 'PostgreSQL'
+  Note: 'Registry and marketplace API for carbon credits. Lane A = token allowed. Lane B = retire-first.'
+}
+
+// ---------- Enums ----------
+Enum org_type {
+  developer
+  buyer
+  reseller
+  platform
+}
+Enum kyc_status {
+  pending
+  approved
+  rejected
+  expired
+}
+Enum user_role {
+  admin
+  ops
+  compliance
+  finance
+  member
+}
+Enum lane {
+  token_allowed
+  "retire_first"
+  registry_token
+}
+Enum consent_status {
+  none
+  requested
+  granted
+  revoked
+}
+Enum credit_class {
+  reduction
+  removal
+}
+Enum article6_status {
+  not_authorised
+  applied
+  authorised
+  corresponding_adjustment_applied
+}
+Enum batch_status {
+  issued
+  listed
+  partially_sold
+  sold_out
+  retired
+  frozen
+}
+Enum listing_status {
+  draft
+  active
+  paused
+  sold_out
+  withdrawn
+}
+Enum price_tx_type {
+  completed_sale
+  ask
+  bid
+  indicative
+}
+Enum order_status {
+  created
+  paid
+  locked
+  retire_requested
+  retire_verified
+  burned
+  certificate_issued
+  released
+  refunded
+  failed
+}
+Enum payment_method {
+  card
+}
+Enum payment_status {
+  pending
+  succeeded
+  failed
+  refunded
+}
+Enum escrow_status {
+  held
+  released
+  refunded
+}
+Enum payout_status {
+  pending
+  paid
+  failed
+}
+Enum fee_type {
+  seller_commission
+  buyer_service_fee
+  topup_processing
+}
+Enum ledger_account_type {
+  asset
+  liability
+  revenue
+  expense
+}
+Enum alloc_status {
+  reserved
+  locked
+  retired
+  released
+}
+Enum registry_event_type {
+  lock
+  transfer
+  retire_request
+  retire_verified
+  release
+}
+Enum token_tx_type {
+  mint
+  receive
+  lock
+  unlock
+  burn
+  transfer
+  freeze
+}
+Enum tx_status {
+  pending
+  confirmed
+  failed
+}
+Enum pledge_status {
+  pledged
+  covered
+  refunded
+}
+Enum recon_status {
+  balanced
+  mismatch
+}
+
+// ---------- Identity and access ----------
+Table organizations [headercolor: #3b6ea8] {
+  id uuid [pk]
+  org_type org_type [not null]
+  legal_name varchar(200) [not null]
+  country_code char(2) [not null]
+  kyc_status kyc_status [not null, default: 'pending']
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table users [headercolor: #3b6ea8] {
+  id uuid [pk]
+  org_id uuid [not null, ref: > organizations.id]
+  email varchar(254) [not null, unique]
+  role user_role [not null, default: 'member']
+  mfa_enabled boolean [not null, default: false]
+  status varchar(20) [not null, default: 'active']
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table kyc_records [headercolor: #3b6ea8] {
+  id uuid [pk]
+  org_id uuid [not null, ref: > organizations.id]
+  provider varchar(60) [not null]
+  provider_ref varchar(120)
+  status kyc_status [not null]
+  checked_at timestamptz [not null]
+  expires_at timestamptz
+}
+
+Table api_keys [headercolor: #3b6ea8] {
+  id uuid [pk]
+  org_id uuid [not null, ref: > organizations.id]
+  key_hash varchar(128) [not null, unique]
+  scope varchar(60) [not null]
+  created_at timestamptz [not null, default: `now()`]
+  last_used_at timestamptz
+  revoked_at timestamptz
+}
+
+Table api_usage [headercolor: #3b6ea8] {
+  id bigint [pk, increment]
+  api_key_id uuid [not null, ref: > api_keys.id]
+  endpoint varchar(120) [not null]
+  status_code int [not null]
+  billed_amount_usd numeric(12,4) [not null, default: 0]
+  called_at timestamptz [not null, default: `now()`]
+  indexes { (api_key_id, called_at) }
+}
+
+// ---------- Chain ----------
+Table chains [headercolor: #7a5ea8] {
+  id int [pk, increment]
+  name varchar(40) [not null]
+  chain_id int [not null, unique, note: 'EVM chain id. Demo: Polygon Amoy']
+  explorer_url varchar(200)
+  is_testnet boolean [not null, default: true]
+}
+
+Table wallets [headercolor: #3b6ea8] {
+  id uuid [pk]
+  org_id uuid [not null, ref: > organizations.id]
+  chain_id int [not null, ref: > chains.id]
+  address varchar(66) [not null]
+  is_whitelisted boolean [not null, default: false, note: 'KYC-approved transfer whitelist']
+  created_at timestamptz [not null, default: `now()`]
+  indexes { (chain_id, address) [unique] }
+}
+
+// ---------- Registry and supply ----------
+Table registries [headercolor: #2f8f6b] {
+  id int [pk, increment]
+  name varchar(80) [not null, unique, note: 'Verra, Gold Standard, Puro.earth, ICR, ...']
+  lane lane [not null]
+  consent_status consent_status [not null, default: 'none']
+  consent_ref varchar(200) [note: 'Written consent reference. Required for token_allowed on Verra and Gold Standard']
+  terms_url varchar(300)
+}
+
+Table registry_accounts [headercolor: #2f8f6b] {
+  id uuid [pk]
+  registry_id int [not null, ref: > registries.id]
+  account_ref varchar(120) [not null]
+  account_kind varchar(20) [not null, note: 'custody or omnibus']
+  created_at timestamptz [not null, default: `now()`]
+  indexes { (registry_id, account_ref) [unique] }
+}
+
+Table country_policy [headercolor: #2f8f6b] {
+  country_code char(2) [pk, note: 'ISO country. Applies to a project host country (selling) and to a buyer country (buying)']
+  sell_token_lane boolean [not null, default: false, note: 'Developers here may list on the token lane']
+  sell_retire_first boolean [not null, default: false, note: 'Developers here may list on the retire-first lane']
+  buy_allowed boolean [not null, default: false, note: 'Buyers here may purchase']
+  authorization_required boolean [not null, default: false, note: 'Host-country authorization needed (for example Article 6 letter)']
+  authorization_ref varchar(200) [note: 'Reference of the authorization or ruling on file']
+  basis varchar(300) [not null, note: 'Why: the rule or advice this row rests on']
+  reviewed_on date [not null, note: 'Last legal review date']
+}
+
+Table projects [headercolor: #2f8f6b] {
+  id uuid [pk]
+  registry_id int [not null, ref: > registries.id]
+  registry_project_id varchar(60) [not null]
+  developer_org_id uuid [not null, ref: > organizations.id]
+  name varchar(200) [not null]
+  host_country char(2) [not null]
+  project_type varchar(60) [not null, note: 'e.g. rice methane, ARR, cookstoves']
+  methodology varchar(120)
+  credit_class credit_class [not null]
+  indexes { (registry_id, registry_project_id) [unique] }
+}
+
+Table project_ratings [headercolor: #2f8f6b] {
+  id uuid [pk]
+  project_id uuid [not null, ref: > projects.id]
+  provider varchar(60) [not null, note: 'Third-party rater. Scales differ by provider']
+  rating varchar(10) [not null]
+  assessed_on date [not null]
+  report_url varchar(300)
+}
+
+Table project_cobenefits [headercolor: #2f8f6b] {
+  id uuid [pk]
+  project_id uuid [not null, ref: > projects.id]
+  certification varchar(80) [not null, note: 'e.g. CCB, SD VISta']
+  evidence_url varchar(300)
+}
+
+Table article6_status_history [headercolor: #2f8f6b] {
+  id uuid [pk]
+  project_id uuid [not null, ref: > projects.id]
+  status article6_status [not null]
+  corresponding_adjustment boolean [not null, default: false]
+  source_ref varchar(300)
+  effective_from date [not null]
+  note: 'Status is mutable, so keep history. Latest row per project is current.'
+}
+
+Table credit_batches [headercolor: #2f8f6b] {
+  id uuid [pk]
+  project_id uuid [not null, ref: > projects.id]
+  registry_account_id uuid [ref: > registry_accounts.id, note: 'Account holding the units while listed']
+  vintage_year int [not null]
+  serial_from varchar(80) [not null]
+  serial_to varchar(80) [not null]
+  quantity_t numeric(18,3) [not null, note: 'Whole tonnes at registry level']
+  status batch_status [not null, default: 'issued']
+  issued_on date [not null, note: 'Only issued units are listed. Registered-only projects are rejected']
+  indexes { (project_id, serial_from) [unique] }
+}
+
+// ---------- Listing and price evidence ----------
+Table listings [headercolor: #c98a2b] {
+  id uuid [pk]
+  batch_id uuid [not null, ref: > credit_batches.id]
+  seller_org_id uuid [not null, ref: > organizations.id]
+  lane lane [not null]
+  ask_price_usd numeric(12,2) [not null, note: 'Seller sets price. Platform does not set it']
+  available_t numeric(18,3) [not null]
+  min_order_t numeric(18,3) [not null, default: 1]
+  status listing_status [not null, default: 'draft']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table price_references [headercolor: #c98a2b] {
+  id uuid [pk]
+  project_type varchar(60) [not null]
+  credit_class credit_class [not null]
+  vintage_year int
+  rating_band varchar(10)
+  source varchar(120) [not null, note: 'Provider name, e.g. MSCI, Sylvera']
+  source_url varchar(300)
+  tx_type price_tx_type [not null, note: 'Do not treat an ask or indicative quote as a sale']
+  price_usd numeric(12,2) [not null]
+  observed_on date [not null]
+  note: 'Evidence for the reference band shown beside each listing. Always shown with source and date.'
+}
+
+// ---------- Orders and settlement ----------
+Table quotes [headercolor: #b04a4a] {
+  id uuid [pk]
+  listing_id uuid [not null, ref: > listings.id]
+  buyer_org_id uuid [not null, ref: > organizations.id]
+  qty_t numeric(18,3) [not null]
+  unit_price_usd numeric(12,2) [not null]
+  buyer_fee_usd numeric(18,2) [not null]
+  total_usd numeric(18,2) [not null]
+  expires_at timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table orders [headercolor: #b04a4a] {
+  id uuid [pk]
+  quote_id uuid [not null, unique, ref: - quotes.id]
+  buyer_org_id uuid [not null, ref: > organizations.id]
+  listing_id uuid [not null, ref: > listings.id]
+  qty_t numeric(18,3) [not null]
+  status order_status [not null, default: 'created']
+  idempotency_key varchar(80) [not null, unique]
+  beneficiary_name varchar(200) [not null, note: 'Name the retirement is recorded under']
+  retirement_reason varchar(300)
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table order_events [headercolor: #b04a4a] {
+  id bigint [pk, increment]
+  order_id uuid [not null, ref: > orders.id]
+  from_status order_status
+  to_status order_status [not null]
+  actor varchar(60) [not null, note: 'system, user id or registry connector']
+  detail jsonb
+  created_at timestamptz [not null, default: `now()`]
+  indexes { (order_id, created_at) }
+}
+
+Table payments [headercolor: #b04a4a] {
+  id uuid [pk]
+  order_id uuid [not null, ref: > orders.id]
+  method payment_method [not null]
+  provider varchar(60) [not null]
+  provider_ref varchar(120)
+  amount_usd numeric(18,2) [not null]
+  status payment_status [not null, default: 'pending']
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table escrow_holds [headercolor: #b04a4a] {
+  id uuid [pk]
+  order_id uuid [not null, unique, ref: - orders.id]
+  payment_id uuid [not null, ref: > payments.id]
+  amount_usd numeric(18,2) [not null]
+  status escrow_status [not null, default: 'held']
+  held_at timestamptz [not null, default: `now()`]
+  closed_at timestamptz
+}
+
+Table payouts [headercolor: #b04a4a] {
+  id uuid [pk]
+  order_id uuid [not null, ref: > orders.id]
+  seller_org_id uuid [not null, ref: > organizations.id]
+  amount_usd numeric(18,2) [not null]
+  status payout_status [not null, default: 'pending']
+  provider_ref varchar(120)
+  paid_at timestamptz
+}
+
+Table fee_schedule [headercolor: #b04a4a] {
+  id int [pk, increment]
+  fee_type fee_type [not null]
+  rate_bps int [not null, note: 'Proposed rates, to be tested with users']
+  effective_from date [not null]
+  effective_to date
+}
+
+Table order_fees [headercolor: #b04a4a] {
+  id uuid [pk]
+  order_id uuid [not null, ref: > orders.id]
+  fee_type fee_type [not null]
+  rate_bps int [not null, note: 'Copied from fee_schedule at order time']
+  amount_usd numeric(18,2) [not null]
+}
+
+// ---------- Ledger (double entry) ----------
+Table ledger_accounts [headercolor: #5a6b7b] {
+  id uuid [pk]
+  org_id uuid [ref: > organizations.id, note: 'Null for platform accounts']
+  code varchar(64) [not null, unique]
+  name varchar(120) [not null]
+  type ledger_account_type [not null]
+  currency char(3) [not null, default: 'USD']
+}
+
+Table journal_entries [headercolor: #5a6b7b] {
+  id uuid [pk]
+  order_id uuid [ref: > orders.id]
+  description varchar(300) [not null]
+  posted_at timestamptz [not null, default: `now()`]
+}
+
+Table journal_lines [headercolor: #5a6b7b] {
+  id uuid [pk]
+  entry_id uuid [not null, ref: > journal_entries.id]
+  account_id uuid [not null, ref: > ledger_accounts.id]
+  debit numeric(18,2) [not null, default: 0]
+  credit numeric(18,2) [not null, default: 0]
+  note: 'Each line has either a debit or a credit, never both'
+}
+
+// ---------- Custody and registry events ----------
+Table serial_allocations [headercolor: #1f8a8a] {
+  id uuid [pk]
+  order_id uuid [not null, ref: > orders.id]
+  batch_id uuid [not null, ref: > credit_batches.id]
+  serial_from varchar(80) [not null]
+  serial_to varchar(80) [not null]
+  qty_t numeric(18,3) [not null]
+  status alloc_status [not null, default: 'reserved']
+  created_at timestamptz [not null, default: `now()`]
+  note: 'Exact serials set aside for one order. Prevents selling the same serial twice.'
+}
+
+Table registry_events [headercolor: #1f8a8a] {
+  id uuid [pk]
+  registry_id int [not null, ref: > registries.id]
+  batch_id uuid [not null, ref: > credit_batches.id]
+  order_id uuid [ref: > orders.id]
+  event_type registry_event_type [not null]
+  serial_from varchar(80)
+  serial_to varchar(80)
+  registry_ref varchar(160) [note: 'Reference shown on the registry public page']
+  evidence_url varchar(300)
+  observed_at timestamptz [not null]
+}
+
+// ---------- Tokens and certificates (Lane A, and certificates for both lanes) ----------
+Table token_series [headercolor: #7a5ea8] {
+  id uuid [pk]
+  batch_id uuid [not null, unique, ref: - credit_batches.id]
+  chain_id int [not null, ref: > chains.id]
+  contract_address varchar(66) [not null]
+  token_id varchar(80) [not null, note: 'ERC-1155 id, one per project and vintage']
+  minted_units bigint [not null, default: 0, note: 'In tonnes. One token = one tonne']
+  burned_units bigint [not null, default: 0]
+  status varchar(20) [not null, default: 'active']
+  note: 'Exists only for token_allowed (platform mint, written consent) and registry_token (issued by the registry, received and burned by the platform). Capped supply.'
+}
+
+Table token_transactions [headercolor: #7a5ea8] {
+  id uuid [pk]
+  token_series_id uuid [not null, ref: > token_series.id]
+  order_id uuid [ref: > orders.id]
+  tx_type token_tx_type [not null]
+  units bigint [not null]
+  tx_hash varchar(80)
+  block_number bigint
+  status tx_status [not null, default: 'pending']
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table certificates [headercolor: #7a5ea8] {
+  id uuid [pk]
+  order_id uuid [not null, unique, ref: - orders.id]
+  retirement_event_id uuid [not null, ref: > registry_events.id, note: 'The verified registry retirement behind the certificate']
+  beneficiary_name varchar(200) [not null]
+  chain_id int [ref: > chains.id]
+  soulbound_token_id varchar(80) [note: 'ERC-5192, non-transferable']
+  tx_hash varchar(80)
+  pdf_sha256 char(64) [not null]
+  issued_at timestamptz [not null, default: `now()`]
+}
+
+// ---------- Compliance and reconciliation ----------
+Table reconciliation_runs [headercolor: #8a6d1f] {
+  id uuid [pk]
+  run_date date [not null, unique]
+  status recon_status [not null]
+  locked_t numeric(18,3) [not null, note: 'Tonnes locked in custody per registry']
+  token_supply_t numeric(18,3) [not null, note: 'Token supply expressed in tonnes']
+  mismatch_count int [not null, default: 0]
+  merkle_root varchar(66) [note: 'Anchored on chain through LedgerAnchor']
+  anchor_tx_hash varchar(80)
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table reconciliation_items [headercolor: #8a6d1f] {
+  id uuid [pk]
+  run_id uuid [not null, ref: > reconciliation_runs.id]
+  batch_id uuid [not null, ref: > credit_batches.id]
+  expected_t numeric(18,3) [not null]
+  observed_t numeric(18,3) [not null]
+  diff_t numeric(18,3) [not null]
+  status recon_status [not null]
+  check_type varchar(20) [not null, default: 'registry_custody', note: 'registry_custody or token_supply']
+}
+
+Table freezes [headercolor: #8a6d1f] {
+  id uuid [pk]
+  batch_id uuid [not null, ref: > credit_batches.id]
+  serial_from varchar(80)
+  serial_to varchar(80)
+  reason varchar(300) [not null]
+  created_by uuid [not null, ref: > users.id]
+  created_at timestamptz [not null, default: `now()`]
+  lifted_at timestamptz
+}
+
+Table audit_logs [headercolor: #8a6d1f] {
+  id bigint [pk, increment]
+  actor_user_id uuid [ref: > users.id]
+  action varchar(80) [not null]
+  entity_type varchar(60) [not null]
+  entity_id uuid
+  detail jsonb
+  ip_address varchar(45)
+  created_at timestamptz [not null, default: `now()`]
+  indexes { (entity_type, entity_id) }
+}
+
+// ---------- Programmes (fractional pledges for a sponsor such as a bank, API only) ----------
+Table programme_accounts [headercolor: #a8567a] {
+  id uuid [pk]
+  sponsor_org_id uuid [not null, ref: > organizations.id, note: 'The bank or company. Retirements are recorded under its name']
+  name varchar(200) [not null]
+  window_days int [not null, default: 90, note: 'Each pledge expires this many days after it is made. Shown to the pledger']
+  terms_version varchar(20) [not null, note: 'Sponsor terms: sponsor refunds its own customers, is the sole claimant, makes no implied customer claim']
+  terms_accepted_at timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table programme_pledges [headercolor: #a8567a] {
+  id uuid [pk]
+  programme_id uuid [not null, ref: > programme_accounts.id]
+  listing_id uuid [not null, ref: > listings.id]
+  pledger_ref varchar(120) [not null, note: 'Opaque customer id supplied by the sponsor. No customer KYC on this platform']
+  pledger_name varchar(200) [not null]
+  qty_t numeric(18,3) [not null, note: 'Multiples of 0.01 t, at least 0.01. Direct orders are whole tonnes']
+  unit_price_usd numeric(12,2) [not null]
+  buyer_fee_usd numeric(18,2) [not null]
+  total_usd numeric(18,2) [not null]
+  status pledge_status [not null, default: 'pledged']
+  expires_at timestamptz [not null, note: 'Uncovered pledges are refunded after this time. A blocked purchase does not pause it']
+  stranded_at timestamptz [note: 'Set when the sponsor was warned that this pledge is close to expiry']
+  refunded_at timestamptz
+  refund_batch_id uuid [ref: > programme_refunds.id, note: 'One batch per sweep, paid to the sponsor settlement account']
+  idempotency_key varchar(80) [not null, unique]
+  order_id uuid [ref: > orders.id, note: 'The whole-tonne order that covered this pledge']
+  retirement_event_id uuid [ref: > registry_events.id]
+  share_pdf_sha256 char(64)
+  created_at timestamptz [not null, default: `now()`]
+  note: 'A pledge is money held for a contribution to a retirement. Nothing is retired until pledges add up to whole tonnes. The retirement claim belongs to the sponsor only.'
+}
+
+Table programme_refunds [headercolor: #a8567a] {
+  id uuid [pk]
+  programme_id uuid [not null, ref: > programme_accounts.id]
+  pledge_count int [not null]
+  amount_usd numeric(18,2) [not null]
+  settlement_ref varchar(120) [not null, note: 'Payout to the sponsor settlement account. Per-customer lines are the pledges that point here']
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table programme_notices [headercolor: #a8567a] {
+  id uuid [pk]
+  programme_id uuid [not null, ref: > programme_accounts.id]
+  kind varchar(30) [not null, note: 'stranded or refund_batch']
+  detail jsonb [not null]
+  created_at timestamptz [not null, default: `now()`]
+  note: 'What the sponsor is told through the API: pledges nearing expiry, and refunds paid out.'
+}
+
+// ---------- Groups ----------
+TableGroup identity_access {
+  organizations
+  users
+  kyc_records
+  api_keys
+  api_usage
+  wallets
+}
+
+TableGroup registry_supply {
+  country_policy
+  registries
+  registry_accounts
+  projects
+  project_ratings
+  project_cobenefits
+  article6_status_history
+  credit_batches
+}
+
+TableGroup listing_pricing {
+  listings
+  price_references
+}
+
+TableGroup orders_settlement {
+  quotes
+  orders
+  order_events
+  payments
+  escrow_holds
+  payouts
+  fee_schedule
+  order_fees
+}
+
+TableGroup ledger {
+  ledger_accounts
+  journal_entries
+  journal_lines
+}
+
+TableGroup custody_registry {
+  serial_allocations
+  registry_events
+}
+
+TableGroup chain_certificates {
+  chains
+  token_series
+  token_transactions
+  certificates
+}
+
+TableGroup compliance_reconciliation {
+  reconciliation_runs
+  reconciliation_items
+  freezes
+  audit_logs
+}
+
+TableGroup programmes {
+  programme_accounts
+  programme_pledges
+  programme_refunds
+  programme_notices
+}
