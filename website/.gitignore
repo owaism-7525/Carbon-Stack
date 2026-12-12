@@ -1,4 +1,6 @@
 .env
+.dev.vars
+.wrangler/
 data/
 __pycache__/
 *.tmp
