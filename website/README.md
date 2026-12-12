@@ -21,6 +21,7 @@ You can also double-click `public/index.html` to look at the pages. Saving entri
 | `public/css/` | Styles |
 | `public/js/` | Small browser scripts for motion, the calculator and the admin page |
 | `server.py` | Serves the pages, saves calculator entries, guards the admin page |
+| `worker.js`, `wrangler.jsonc` | The same job as `server.py`, for free hosting on Cloudflare |
 | `data/entries.json` | Saved calculator entries, created with the first one |
 | `.env` | The admin password, created on the first run |
 
@@ -30,10 +31,17 @@ You can also double-click `public/index.html` to look at the pages. Saving entri
 
 Open `/admin` and sign in with the `ADMIN_PASSWORD` from `.env`. To change it, edit `.env` and restart the server. Everyone is then signed out.
 
-## Put it online
+## Put it online for free (Cloudflare)
 
-Use a host that runs Python and keeps files between restarts, such as PythonAnywhere or a small server. Point it at `application` in `server.py`, as a single process. Hosts that only serve static files cannot save entries. Serve the site over HTTPS.
+Online, `worker.js` does the job of `server.py`. Entries go into Cloudflare's free D1 database, and `/admin` still shows them and downloads them as JSON. If you change how one of the two files saves entries, change the other as well.
 
-Set the admin password on the host as an environment variable named `ADMIN_PASSWORD`. It is used instead of `.env`, so the password never goes into git.
+1. Make a free account at cloudflare.com.
+2. Open **Workers & Pages**, create an application and import this GitHub repository.
+3. Name the project `carbonstack`, set the root directory to `website`, leave the build command empty and keep `npx wrangler deploy` as the deploy command. Deploy. The database is created by itself.
+4. In the project, open **Settings**, then **Variables and Secrets**. Add a secret named `ADMIN_PASSWORD` with at least 10 characters, and deploy.
 
-Settings, all optional: `PORT`, `HOST`, `DATA_DIR` (where `entries.json` lives) and `ADMIN_PASSWORD`.
+Every push to the connected branch then updates the site. The password never goes into git.
+
+## Put it on a Python host instead
+
+Point the host at `application` in `server.py`, as a single process, over HTTPS. It must keep files between restarts. Settings, all optional: `PORT`, `HOST`, `DATA_DIR` (where `entries.json` lives) and `ADMIN_PASSWORD`, which is used instead of `.env`.

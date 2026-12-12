@@ -13,7 +13,7 @@ const signIn = () => { $('#panel').hidden = true; $('#login').hidden = false; $(
 
 async function load() {
   const res = await fetch('/api/admin/entries').catch(() => null)
-  if (res?.status === 401) { signIn(); return }
+  if (res?.status === 401 || res?.status === 503) { signIn(); return }
   $('#login').hidden = true
   $('#panel').hidden = false
   if (!res?.ok) { $('#empty').hidden = false; $('#empty').textContent = 'The entries could not be loaded. Try Refresh.'; return }
@@ -94,7 +94,7 @@ $('#login form').addEventListener('submit', async (e) => {
   const wrong = $('.wrong')
   wrong.textContent = ''
   const res = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#password').value }) }).catch(() => null)
-  if (res?.ok) { $('#password').value = ''; load() } else wrong.textContent = res?.status === 401 ? 'That password is not right.' : 'Could not sign in. Please try again.'
+  if (res?.ok) { $('#password').value = ''; load() } else wrong.textContent = (await res?.json().catch(() => null))?.error || 'Could not sign in. Please try again.'
 })
 if (location.protocol === 'file:') { // opened from a folder: there is no server to ask
   $('#login').hidden = false
