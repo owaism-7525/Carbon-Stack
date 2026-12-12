@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | CarbonStack</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <main id="login" class="login" hidden>
+    <svg class="stack" viewBox="0 0 32 32" width="72" height="72" aria-hidden="true"><path class="l3" d="M16 15 29 21.5 16 28 3 21.5Z" fill="#0b3b26"/><path class="l2" d="M16 9.5 29 16 16 22.5 3 16Z" fill="#1c7c45"/><path class="l1" d="M16 4 29 10.5 16 17 3 10.5Z" fill="#b9e34f"/></svg>
+    <h1>Admin</h1>
+    <form>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="btn deep">Sign in</button>
+      <p class="wrong" role="alert"></p>
+    </form>
+  </main>
+
+  <div id="panel" hidden>
+    <header class="bar">
+      <a class="logo" href="index.html">
+        <svg class="stack" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path class="l3" d="M16 15 29 21.5 16 28 3 21.5Z" fill="#0b3b26"/><path class="l2" d="M16 9.5 29 16 16 22.5 3 16Z" fill="#1c7c45"/><path class="l1" d="M16 4 29 10.5 16 17 3 10.5Z" fill="#b9e34f"/></svg>
+        CarbonStack
+      </a>
+      <div>
+        <button type="button" class="btn glass" id="refresh">Refresh</button>
+        <a class="btn lime" href="/api/admin/entries.json" download>Download JSON</a>
+        <button type="button" class="btn glass" id="logout">Sign out</button>
+      </div>
+    </header>
+    <main class="sheetless">
+      <h1>Calculator entries</h1>
+      <section class="totals" aria-label="Summary">
+        <div class="tile lime"><b id="t-people">0</b><p>people</p></div>
+        <div class="tile mist"><b id="t-done">0</b><p>finished all four sections</p></div>
+        <div class="tile deep"><b id="t-average">0 kg</b><p>average year, from finished entries</p></div>
+        <div class="tile line split" id="t-split"></div>
+      </section>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Search by name" aria-label="Search by name">
+        <div class="seg" role="group" aria-label="Show">
+          <button type="button" data-show="all" aria-pressed="true">All</button>
+          <button type="button" data-show="done" aria-pressed="false">Finished</button>
+          <button type="button" data-show="open" aria-pressed="false">Not finished</button>
+        </div>
+      </div>
+      <div class="table">
+        <table>
+          <thead><tr><th>Name</th><th>Total a year</th><th>Travel</th><th>Home</th><th>Food</th><th>Shopping</th><th>Progress</th><th>Last change</th><th><span class="sr">Open</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="empty" hidden></p>
+    </main>
+  </div>
+  <script src="js/footprint.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

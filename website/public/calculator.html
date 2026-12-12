@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carbon footprint calculator | CarbonStack</title>
+  <meta name="description" content="Measure your yearly carbon footprint from travel, home, food and shopping, and see what would cut it most.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/start.js"></script>
+</head>
+<body>
+  <div id="splash" role="status" aria-label="Loading CarbonStack">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path class="l3" d="M16 15 29 21.5 16 28 3 21.5Z" fill="#0b3b26"/><path class="l2" d="M16 9.5 29 16 16 22.5 3 16Z" fill="#1c7c45"/><path class="l1" d="M16 4 29 10.5 16 17 3 10.5Z" fill="#b9e34f"/></svg>
+    <p>CarbonStack</p>
+  </div>
+
+  <div id="page">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="nav-in">
+        <a class="logo" href="index.html" aria-label="CarbonStack, home">
+          <svg class="stack" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path class="l3" d="M16 15 29 21.5 16 28 3 21.5Z" fill="#0b3b26"/><path class="l2" d="M16 9.5 29 16 16 22.5 3 16Z" fill="#1c7c45"/><path class="l1" d="M16 4 29 10.5 16 17 3 10.5Z" fill="#b9e34f"/></svg>
+          CarbonStack
+        </a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="index.html"><span>Home</span></a>
+          <a href="about.html"><span>About</span></a>
+          <a href="calculator.html" aria-current="page"><i class="nav-glass"></i><span>Calculator</span></a>
+        </nav>
+        <div class="nav-cta"><a class="btn lime" href="calculator.html"><span>Measure yours</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h9M8.5 4 12.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+      </div>
+      <nav id="menu" class="menu" aria-label="Menu">
+        <a href="index.html" style="--n:0">Home</a>
+        <a href="about.html" style="--n:1">About</a>
+        <a href="calculator.html" style="--n:2" aria-current="page">Calculator</a>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+
+      <section class="calc-head wrap">
+        <h1 class="rise">What does your year weigh?</h1>
+        <p class="lead rise" style="--d:.1s">Pick a card, tell us your name, and answer what pops up. It takes about five minutes. This first edition uses fuel, grid and food figures for Pakistan.</p>
+      </section>
+
+      <section class="deck wrap" aria-label="Calculator sections">
+        <button type="button" class="deck-card rise" data-cat="travel" style="--d:0.15s">
+          <img src="media/island-travel.jpg" width="1600" height="900" alt="">
+          <span class="deck-name">Travel</span>
+          <span class="deck-line">Commute, trips and flights</span>
+          <span class="deck-go">Start</span>
+        </button>
+        <button type="button" class="deck-card rise" data-cat="home" style="--d:0.22s">
+          <img src="media/island-home.jpg" width="1600" height="900" alt="">
+          <span class="deck-name">Home</span>
+          <span class="deck-line">Electricity, gas and backup</span>
+          <span class="deck-go">Start</span>
+        </button>
+        <button type="button" class="deck-card rise" data-cat="food" style="--d:0.29s">
+          <img src="media/island-food.jpg" width="1600" height="900" alt="">
+          <span class="deck-name">Food</span>
+          <span class="deck-line">Meat, dairy, rice and waste</span>
+          <span class="deck-go">Start</span>
+        </button>
+        <button type="button" class="deck-card rise" data-cat="shopping" style="--d:0.36s">
+          <img src="media/island-shopping.jpg" width="1600" height="900" alt="">
+          <span class="deck-name">Shopping</span>
+          <span class="deck-line">Clothes, phones and appliances</span>
+          <span class="deck-go">Start</span>
+        </button>
+      </section>
+
+      <section class="tally wrap">
+        <p id="tally" aria-live="polite">0 of 4 sections done</p>
+        <div class="tally-bar"><i></i></div>
+        <p id="so-far">So far <b class="num">0 kg</b> a year</p>
+        <p id="saved" class="saved" role="status" hidden></p>
+      </section>
+
+      <section id="result" class="result wrap" tabindex="-1" aria-label="Your result" hidden>
+        <div class="result-top">
+          <div>
+            <h2 id="r-title">Your year weighs</h2>
+            <p class="result-num num" id="r-total">0 kg</p>
+            <p id="r-range"></p>
+            <div class="seg" role="group" aria-label="What to count">
+              <button type="button" data-scope="full" aria-pressed="true">Full lifecycle</button>
+              <button type="button" data-scope="direct" aria-pressed="false">Direct only</button>
+            </div>
+          </div>
+          <div class="peers">
+            <div class="you"><span>You</span><b class="num"></b><div class="hbar"><i></i></div></div>
+            <div><span>Average in Pakistan</span><b class="num"></b><div class="hbar"><i></i></div></div>
+            <div><span>1.5 °C budget per person</span><b class="num"></b><div class="hbar"><i></i></div></div>
+          </div>
+        </div>
+        <div class="result-cats">
+          <div data-cat="travel">
+            <img src="media/island-travel.jpg" width="1600" height="900" alt="" loading="lazy">
+            <b>Travel</b><span class="num"></span>
+            <div class="hbar"><i></i><em></em></div>
+            <small></small>
+          </div>
+          <div data-cat="home">
+            <img src="media/island-home.jpg" width="1600" height="900" alt="" loading="lazy">
+            <b>Home</b><span class="num"></span>
+            <div class="hbar"><i></i><em></em></div>
+            <small></small>
+          </div>
+          <div data-cat="food">
+            <img src="media/island-food.jpg" width="1600" height="900" alt="" loading="lazy">
+            <b>Food</b><span class="num"></span>
+            <div class="hbar"><i></i><em></em></div>
+            <small></small>
+          </div>
+          <div data-cat="shopping">
+            <img src="media/island-shopping.jpg" width="1600" height="900" alt="" loading="lazy">
+            <b>Shopping</b><span class="num"></span>
+            <div class="hbar"><i></i><em></em></div>
+            <small></small>
+          </div>
+        </div>
+        <div id="tips">
+          <h2>What would move it most</h2>
+          <p class="lead">Tap one to see your year with that change.</p>
+          <div class="levers"></div>
+        </div>
+        <div class="result-end">
+          <p>Registries retire whole tonnes, so covering this year would take <b id="r-credits"></b>. Cut what you can first. When CarbonStack opens, you will be able to cover the rest here.</p>
+          <button type="button" class="btn glass" id="again">Start again</button>
+        </div>
+      </section>
+
+      <section class="commute wrap">
+        <h2 class="rv">Same trip, another way</h2>
+        <p class="lead rv">Set your commute and tap how you travel now. Each row shows its own total for the same trips over a year.</p>
+        <div class="commute-set">
+          <div>
+            <p><b id="c-km">12 km</b> one way</p>
+            <div class="dots" id="c-track"><div class="dots-row" aria-hidden="true"></div><span class="dots-knob" aria-hidden="true"></span><input type="range" min="1" max="60" value="12" aria-label="One-way commute in km"></div>
+          </div>
+          <div>
+            <p id="c-days"><b>6</b> days a week</p>
+            <div class="days" role="group" aria-label="Days a week"><button type="button" aria-pressed="false">1</button><button type="button" aria-pressed="false">2</button><button type="button" aria-pressed="false">3</button><button type="button" aria-pressed="false">4</button><button type="button" aria-pressed="false">5</button><button type="button" aria-pressed="true">6</button><button type="button" aria-pressed="false">7</button></div>
+          </div>
+          <div class="commute-me" aria-live="polite"><p></p><b></b><p></p><p class="sum"></p></div>
+        </div>
+        <div class="modes"></div>
+        <p class="note">Why can an electric car score above a 70cc motorbike? It moves far more weight for the same person, and about a third of a kilo of CO₂ still goes into each unit of grid power. With two people in the car, its share halves and it beats the motorbike.</p>
+        <p class="note">Counts fuel and electricity used on the road only, per person, with average passenger loads for shared transport. Fuel prices are for Pakistan, 11 December 2026.</p>
+      </section>
+
+      <section class="method wrap">
+        <details>
+          <summary>How the numbers are worked out</summary>
+          <p>Each answer becomes an amount (kilometres, units, litres, kilograms) and is multiplied by an emission factor. Full lifecycle adds fuel supply, gas leaks, vehicle manufacturing and the extra warming from flights. Direct only counts what is burned.</p>
+          <p>Petrol 2.31 and diesel 2.68 kg per litre (IPCC 2006). Grid electricity 0.34 kg per unit direct or 0.375 over the lifecycle, from the system operator’s 2025 to 2035 plan and NEPRA line losses. Flights use UK DESNZ 2025 factors by distance and cabin. Food uses Poore and Nemecek 2018 with South Asian dairy studies, and the base diet comes from HIES 2024 to 2025.</p>
+          <p>The likely range combines an uncertainty for each part: ground travel 15%, flights 30%, home 20%, food 40% and shopping 50%. Food and shopping are rough averages. This is an estimate, not an audited inventory.</p>
+        </details>
+      </section>
+
+    </main>
+
+    <footer>
+      <div class="foot">
+        <a class="logo" href="index.html" aria-label="CarbonStack, home">
+          <svg class="stack" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path class="l3" d="M16 15 29 21.5 16 28 3 21.5Z" fill="#0b3b26"/><path class="l2" d="M16 9.5 29 16 16 22.5 3 16Z" fill="#1c7c45"/><path class="l1" d="M16 4 29 10.5 16 17 3 10.5Z" fill="#b9e34f"/></svg>
+          CarbonStack
+        </a>
+        <p>Real carbon credits, retired in your name. Sales open at launch.</p>
+        <nav aria-label="Footer">
+          <a href="about.html">About</a>
+          <a href="calculator.html">Calculator</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <!-- questions open here, as a circle from wherever the card was clicked -->
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true" hidden>
+    <div class="sheet-top">
+      <b></b>
+      <div class="pips" role="img"></div>
+      <button type="button" class="btn glass" data-do="close">Save and close</button>
+    </div>
+    <div class="sheet-body">
+      <img class="sheet-art" src="media/island-travel.jpg" alt="">
+      <div class="question"></div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn glass" data-do="back">Back</button>
+      <p><span></span> <b class="num"></b></p>
+      <button type="button" class="btn deep" data-do="next">Next</button>
+    </div>
+  </div>
+  <script src="js/motion.js"></script>
+  <script src="js/footprint.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>

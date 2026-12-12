@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarbonStack | Real carbon credits, in your name</title>
+  <meta name="description" content="CarbonStack will sell real carbon credits from one tonne, retired in your name. Measure your footprint today.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&amp;display=swap">
+  <link rel="preload" as="image" href="media/island-forest.jpg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/start.js"></script>
+</head>
+<body>
+  <div id="splash" role="status" aria-label="Loading CarbonStack">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path class="l3" d="M16 15 29 21.5 16 28 3 21.5Z" fill="#0b3b26"/><path class="l2" d="M16 9.5 29 16 16 22.5 3 16Z" fill="#1c7c45"/><path class="l1" d="M16 4 29 10.5 16 17 3 10.5Z" fill="#b9e34f"/></svg>
+    <p>CarbonStack</p>
+  </div>
+
+  <div id="page">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="nav-in">
+        <a class="logo" href="index.html" aria-label="CarbonStack, home">
+          <svg class="stack" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path class="l3" d="M16 15 29 21.5 16 28 3 21.5Z" fill="#0b3b26"/><path class="l2" d="M16 9.5 29 16 16 22.5 3 16Z" fill="#1c7c45"/><path class="l1" d="M16 4 29 10.5 16 17 3 10.5Z" fill="#b9e34f"/></svg>
+          CarbonStack
+        </a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="index.html" aria-current="page"><i class="nav-glass"></i><span>Home</span></a>
+          <a href="about.html"><span>About</span></a>
+          <a href="calculator.html"><span>Calculator</span></a>
+        </nav>
+        <div class="nav-cta"><a class="btn lime" href="calculator.html"><span>Measure yours</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h9M8.5 4 12.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+      </div>
+      <nav id="menu" class="menu" aria-label="Menu">
+        <a href="index.html" style="--n:0" aria-current="page">Home</a>
+        <a href="about.html" style="--n:1">About</a>
+        <a href="calculator.html" style="--n:2">Calculator</a>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+
+      <section class="hero">
+        <div class="hero-art" aria-hidden="true">
+          <img class="on" src="media/island-forest.jpg" width="1600" height="900" alt="">
+          <img src="media/island-wind.jpg" width="1600" height="900" alt="">
+          <img src="media/island-travel.jpg" width="1600" height="900" alt="">
+        </div>
+        <div class="hero-copy">
+          <h1><span class="roll"><span>Every tonne,</span></span> <span class="roll"><span>counted once.</span></span></h1>
+          <div class="scene" data-a="Every tonne," data-b="counted once.">
+            <p>Buy a real tonne, have it retired in your name, and keep a certificate anyone can check. Launching soon.</p>
+            <a class="btn lime" href="about.html"><span>See how it works</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h9M8.5 4 12.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="scene" data-a="Small orders," data-b="same proof." hidden>
+            <p>Carbon markets were built for big orders. We are opening them to shops, startups, schools and you.</p>
+            <a class="btn lime" href="about.html"><span>Meet CarbonStack</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h9M8.5 4 12.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="scene" data-a="Your year," data-b="in kilograms." hidden>
+            <p>Answer a few short questions on travel, home, food and shopping, and see where your carbon comes from.</p>
+            <a class="btn lime" href="calculator.html"><span>Start the calculator</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h9M8.5 4 12.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </div>
+        <div class="hero-cards">
+          <button type="button" aria-pressed="true">
+            <img src="media/island-forest.jpg" width="96" height="68" alt="">
+            <span><b>Follow the credit</b><small>From quote to certificate</small></span>
+          </button>
+          <button type="button" aria-pressed="false">
+            <img src="media/island-wind.jpg" width="96" height="68" alt="">
+            <span><b>Buy small</b><small>Starting at one tonne</small></span>
+          </button>
+          <button type="button" aria-pressed="false">
+            <img src="media/island-travel.jpg" width="96" height="68" alt="">
+            <span><b>Measure yourself</b><small>Carbon calculator</small></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="statement">
+        <div class="statement-in">
+          <video data-clip src="media/forest.mp4" poster="media/forest.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+          <p><span>Anyone</span> <span>can</span> <span>promise</span> <span>to</span> <span>be</span> <span>green.</span> <span>We</span> <span>are</span> <span>building</span> <span>the</span> <span>place</span> <span>where</span> <span>you</span> <span>can</span> <span>prove</span> <span>it.</span></p>
+        </div>
+      </section>
+
+      <section class="journey" aria-label="How one tonne moves through CarbonStack">
+        <div class="journey-pin">
+          <div class="journey-copy">
+            <h2>Your tonne, start to finish</h2>
+            <div class="journey-step" aria-live="polite">
+              <div><h3>Quote</h3><p>Pick a project and see one full price. Our 4% fee is already inside it.</p></div>
+              <div hidden><h3>Pay</h3><p>Your money waits in escrow. Nobody is paid until your credit is retired.</p></div>
+              <div hidden><h3>Reserve</h3><p>Your serial numbers are locked to you, so nobody else can buy the same tonne.</p></div>
+              <div hidden><h3>Retire</h3><p>The registry retires the credit in your name, for good. If it can’t, you get a refund.</p></div>
+              <div hidden><h3>Certificate</h3><p>You get a certificate that can’t be copied or resold. Share it with anyone who asks.</p></div>
+            </div>
+          </div>
+          <svg class="iso" viewBox="50 40 700 590" role="img" aria-label="A small island where a forest project, an escrow vault, serial numbers, a registry and a certificate appear one by one">
+<polygon points="70.9,412.3 400.0,602.3 400.0,583.3 70.9,393.3" fill="#8a6a45"></polygon>
+<polygon points="729.1,412.3 400.0,602.3 400.0,583.3 729.1,393.3" fill="#70543a"></polygon>
+<polygon points="400.0,203.3 729.1,393.3 400.0,583.3 70.9,393.3" fill="#8a6a45"></polygon>
+<polygon points="70.9,393.3 400.0,583.3 400.0,570.0 70.9,380.0" fill="#83b83f"></polygon>
+<polygon points="729.1,393.3 400.0,583.3 400.0,570.0 729.1,380.0" fill="#6da233"></polygon>
+<polygon points="400.0,190.0 729.1,380.0 400.0,570.0 70.9,380.0" fill="#a5d45a"></polygon>
+<polygon points="248.6,277.4 383.5,355.3 534.9,267.9 567.8,286.9 386.8,391.4 219.0,294.5" fill="#6fbfd6" transform="translate(0 0)"></polygon>
+<polygon points="248.6,277.4 383.5,355.3 534.9,267.9 543.1,272.6 383.5,364.8 240.4,282.1" fill="#4fa3bd"></polygon>
+<g class="drop" data-s="0" style="--d:0.00s">
+<g transform="translate(403.2908 222.3) scale(1)"><ellipse cx="3" cy="2" rx="17" ry="8" fill="#5f9b34" opacity=".55"></ellipse><rect x="-3" y="-13" width="6" height="14" fill="#6d4c33"></rect><path d="M0-74 19-38H-19Z" fill="#3f8f3c"></path><path d="M0-74 19-38H0Z" fill="#2f7636"></path><path d="M0-54 23-11H-23Z" fill="#4aa043"></path><path d="M0-54 23-11H0Z" fill="#35823b"></path></g></g>
+<g class="drop" data-s="0" style="--d:0.05s">
+<g transform="translate(446.0712 243.2) scale(0.85)"><ellipse cx="3" cy="2" rx="17" ry="8" fill="#5f9b34" opacity=".55"></ellipse><rect x="-3" y="-13" width="6" height="14" fill="#6d4c33"></rect><path d="M0-74 19-38H-19Z" fill="#3f8f3c"></path><path d="M0-74 19-38H0Z" fill="#2f7636"></path><path d="M0-54 23-11H-23Z" fill="#4aa043"></path><path d="M0-54 23-11H0Z" fill="#35823b"></path></g></g>
+<g class="drop" data-s="0" style="--d:0.10s">
+<g transform="translate(478.9792 269.8) scale(1.05)"><ellipse cx="3" cy="2" rx="17" ry="8" fill="#5f9b34" opacity=".55"></ellipse><rect x="-3" y="-13" width="6" height="14" fill="#6d4c33"></rect><path d="M0-74 19-38H-19Z" fill="#3f8f3c"></path><path d="M0-74 19-38H0Z" fill="#2f7636"></path><path d="M0-54 23-11H-23Z" fill="#4aa043"></path><path d="M0-54 23-11H0Z" fill="#35823b"></path></g></g>
+<g class="drop" data-s="0" style="--d:0.15s">
+<g transform="translate(357.2196 245.10000000000002) scale(0.9)"><ellipse cx="3" cy="2" rx="17" ry="8" fill="#5f9b34" opacity=".55"></ellipse><rect x="-3" y="-13" width="6" height="14" fill="#6d4c33"></rect><path d="M0-74 19-38H-19Z" fill="#3f8f3c"></path><path d="M0-74 19-38H0Z" fill="#2f7636"></path><path d="M0-54 23-11H-23Z" fill="#4aa043"></path><path d="M0-54 23-11H0Z" fill="#35823b"></path></g></g>
+<g class="drop" data-s="0" style="--d:0.20s">
+<g transform="translate(400 266) scale(1.1)"><ellipse cx="3" cy="2" rx="17" ry="8" fill="#5f9b34" opacity=".55"></ellipse><rect x="-3" y="-13" width="6" height="14" fill="#6d4c33"></rect><path d="M0-74 19-38H-19Z" fill="#3f8f3c"></path><path d="M0-74 19-38H0Z" fill="#2f7636"></path><path d="M0-54 23-11H-23Z" fill="#4aa043"></path><path d="M0-54 23-11H0Z" fill="#35823b"></path></g></g>
+<g class="drop" data-s="0" style="--d:0.25s">
+<g transform="translate(317.73 271.7) scale(1)"><ellipse cx="3" cy="2" rx="17" ry="8" fill="#5f9b34" opacity=".55"></ellipse><rect x="-3" y="-13" width="6" height="14" fill="#6d4c33"></rect><path d="M0-74 19-38H-19Z" fill="#3f8f3c"></path><path d="M0-74 19-38H0Z" fill="#2f7636"></path><path d="M0-54 23-11H-23Z" fill="#4aa043"></path><path d="M0-54 23-11H0Z" fill="#35823b"></path></g></g>
+<g class="drop" data-s="1" style="--d:0.00s">
+<polygon points="482.3,378.1 567.8,427.5 567.8,355.3 482.3,305.9" fill="#e2eadf"></polygon>
+<polygon points="653.4,378.1 567.8,427.5 567.8,355.3 653.4,305.9" fill="#cfdacb"></polygon>
+<polygon points="567.8,256.5 653.4,305.9 567.8,355.3 482.3,305.9" fill="#ffffff"></polygon>
+<polygon points="469.1,305.9 567.8,362.9 567.8,352.3 469.1,295.3" fill="#14603a"></polygon>
+<polygon points="666.6,305.9 567.8,362.9 567.8,352.3 666.6,295.3" fill="#0b3b26"></polygon>
+<polygon points="567.8,238.3 666.6,295.3 567.8,352.3 469.1,295.3" fill="#1c7c45"></polygon>
+<g transform="matrix(.866 -.5 0 1 610.6112 366.7)"><circle r="24" fill="#1c7c45"></circle><circle r="17" fill="#b9e34f"></circle><circle r="5" fill="#0b3b26"></circle><path d="M0-17V17M-17 0H17" stroke="#0b3b26" stroke-width="3"></path></g></g>
+<g class="drop" data-s="2" style="--d:0.00s">
+<polygon points="179.5,351.5 205.8,366.7 205.8,338.2 179.5,323.0" fill="#e2eadf"></polygon>
+<polygon points="232.2,351.5 205.8,366.7 205.8,338.2 232.2,323.0" fill="#cfdacb"></polygon>
+<polygon points="205.8,307.8 232.2,323.0 205.8,338.2 179.5,323.0" fill="#ffffff"></polygon></g>
+<g class="drop" data-s="2" style="--d:0.06s">
+<polygon points="214.1,371.5 240.4,386.6 240.4,358.1 214.1,343.0" fill="#e2eadf"></polygon>
+<polygon points="266.7,371.5 240.4,386.6 240.4,358.1 266.7,343.0" fill="#cfdacb"></polygon>
+<polygon points="240.4,327.8 266.7,343.0 240.4,358.1 214.1,343.0" fill="#ffffff"></polygon></g>
+<g class="drop" data-s="2" style="--d:0.12s">
+<polygon points="248.6,391.4 274.9,406.6 274.9,378.1 248.6,362.9" fill="#e2eadf"></polygon>
+<polygon points="301.3,391.4 274.9,406.6 274.9,378.1 301.3,362.9" fill="#cfdacb"></polygon>
+<polygon points="274.9,347.7 301.3,362.9 274.9,378.1 248.6,362.9" fill="#ffffff"></polygon></g>
+<g class="drop" data-s="2" style="--d:0.18s">
+<polygon points="145.0,371.5 171.3,386.7 171.3,358.2 145.0,343.0" fill="#e2eadf"></polygon>
+<polygon points="197.6,371.5 171.3,386.7 171.3,358.2 197.6,343.0" fill="#cfdacb"></polygon>
+<polygon points="171.3,327.8 197.6,343.0 171.3,358.2 145.0,343.0" fill="#ffffff"></polygon></g>
+<g class="drop" data-s="2" style="--d:0.24s">
+<polygon points="179.5,391.4 205.8,406.6 205.8,362.9 179.5,347.7" fill="#b3d94f"></polygon>
+<polygon points="232.2,391.4 205.8,406.6 205.8,362.9 232.2,347.7" fill="#9cc43c"></polygon>
+<polygon points="205.8,332.5 232.2,347.7 205.8,362.9 179.5,347.7" fill="#d9f58b"></polygon></g>
+<g class="drop" data-s="2" style="--d:0.30s">
+<polygon points="214.1,411.4 240.4,426.5 240.4,398.0 214.1,382.9" fill="#e2eadf"></polygon>
+<polygon points="266.7,411.3 240.4,426.5 240.4,398.0 266.7,382.8" fill="#cfdacb"></polygon>
+<polygon points="240.4,367.6 266.7,382.8 240.4,398.0 214.1,382.9" fill="#ffffff"></polygon></g>
+<g class="drop" data-s="3" style="--d:0.00s">
+<polygon points="353.9,425.6 465.8,490.2 465.8,481.8 353.9,417.2" fill="#e2eadf"></polygon>
+<polygon points="541.5,446.5 465.8,490.2 465.8,481.8 541.5,438.1" fill="#cfdacb"></polygon>
+<polygon points="429.6,373.5 541.5,438.1 465.8,481.8 353.9,417.2" fill="#ffffff"></polygon>
+<polygon points="386.8,413.4 475.7,464.7 475.7,400.1 386.8,348.8" fill="#c4d2c0"></polygon>
+<polygon points="525.1,436.2 475.7,464.7 475.7,400.1 525.1,371.6" fill="#b2c3ae"></polygon>
+<polygon points="436.2,320.3 525.1,371.6 475.7,400.1 386.8,348.8" fill="#e8efe5"></polygon>
+<polygon points="371.4,416.7 381.9,422.8 381.9,358.2 371.4,352.1" fill="#e2eadf"></polygon>
+<polygon points="392.4,416.7 381.9,422.8 381.9,358.2 392.4,352.1" fill="#cfdacb"></polygon>
+<polygon points="381.9,346.0 392.4,352.1 381.9,358.2 371.4,352.1" fill="#ffffff"></polygon>
+<polygon points="397.0,431.5 407.6,437.6 407.6,373.0 397.0,366.9" fill="#e2eadf"></polygon>
+<polygon points="418.1,431.5 407.6,437.6 407.6,373.0 418.1,366.9" fill="#cfdacb"></polygon>
+<polygon points="407.6,360.8 418.1,366.9 407.6,373.0 397.0,366.9" fill="#ffffff"></polygon>
+<polygon points="422.7,446.3 433.2,452.4 433.2,387.8 422.7,381.7" fill="#e2eadf"></polygon>
+<polygon points="443.8,446.3 433.2,452.4 433.2,387.8 443.8,381.7" fill="#cfdacb"></polygon>
+<polygon points="433.2,375.6 443.8,381.7 433.2,387.8 422.7,381.7" fill="#ffffff"></polygon>
+<polygon points="448.4,461.1 458.9,467.2 458.9,402.6 448.4,396.5" fill="#e2eadf"></polygon>
+<polygon points="469.4,461.1 458.9,467.2 458.9,402.6 469.4,396.5" fill="#cfdacb"></polygon>
+<polygon points="458.9,390.5 469.4,396.5 458.9,402.6 448.4,396.5" fill="#ffffff"></polygon>
+<polygon points="360.5,352.6 465.8,413.4 465.8,403.6 360.5,342.8" fill="#14603a"></polygon>
+<polygon points="538.2,371.6 465.8,413.4 465.8,403.6 538.2,361.8" fill="#0b3b26"></polygon>
+<polygon points="432.9,301.0 538.2,361.8 465.8,403.6 360.5,342.8" fill="#1c7c45"></polygon>
+<polygon points="380.3,342.8 465.8,392.2 465.8,383.0 380.3,333.6" fill="#14603a"></polygon>
+<polygon points="518.5,361.8 465.8,392.2 465.8,383.0 518.5,352.6" fill="#0b3b26"></polygon>
+<polygon points="432.9,303.2 518.5,352.6 465.8,383.0 380.3,333.6" fill="#1c7c45"></polygon></g>
+<g class="drop" data-s="4" style="--d:0.00s">
+<polygon points="314.4,482.6 413.2,539.6 413.2,532.8 314.4,475.8" fill="#14603a"></polygon>
+<polygon points="429.6,530.1 413.2,539.6 413.2,532.8 429.6,523.3" fill="#0b3b26"></polygon>
+<polygon points="330.9,466.3 429.6,523.3 413.2,532.8 314.4,475.8" fill="#1c7c45"></polygon>
+<polygon points="327.9,475.6 413.5,525.0 413.5,437.6 327.9,388.2" fill="#fff"></polygon>
+<polygon points="418.1,522.3 413.5,525.0 413.5,437.6 418.1,434.9" fill="#d8e2d4"></polygon>
+<polygon points="332.5,385.5 418.1,434.9 413.5,437.6 327.9,388.2" fill="#fff"></polygon>
+<g transform="matrix(.866 .5 0 1 383.546 440.8)"><rect x="-40" y="-18" width="62" height="6" rx="3" fill="#0b3b26"></rect><rect x="-40" y="-5" width="46" height="4" rx="2" fill="#b7c9b3"></rect><rect x="-40" y="5" width="52" height="4" rx="2" fill="#b7c9b3"></rect><circle cx="12" cy="30" r="11" fill="#b9e34f"></circle><path d="m7 30 4 4 7-8" fill="none" stroke="#0b3b26" stroke-width="2.6"></path></g></g>
+<g class="tag" data-s="0">
+<g transform="matrix(.866 .5 0 1 321.0 144.4)"><rect x="3" y="4" width="138" height="36" rx="18" fill="#0b3b26" opacity=".16"></rect><rect width="138" height="36" rx="18" fill="#fff"></rect><text x="69" y="24" text-anchor="middle" class="iso-tag">Forest project</text></g></g>
+<g class="tag" data-s="1">
+<g transform="matrix(.866 .5 0 1 534.9 165.3)"><rect x="3" y="4" width="122" height="36" rx="18" fill="#0b3b26" opacity=".16"></rect><rect width="122" height="36" rx="18" fill="#fff"></rect><text x="61" y="24" text-anchor="middle" class="iso-tag">Held safely</text></g></g>
+<g class="tag" data-s="2">
+<g transform="matrix(.866 .5 0 1 146.6 252.7)"><rect x="3" y="4" width="142" height="36" rx="18" fill="#0b3b26" opacity=".16"></rect><rect width="142" height="36" rx="18" fill="#fff"></rect><text x="71" y="24" text-anchor="middle" class="iso-tag">Serials locked</text></g></g>
+<g class="tag" data-s="3">
+<g transform="matrix(.866 .5 0 1 393.4 224.2)"><rect x="3" y="4" width="152" height="36" rx="18" fill="#0b3b26" opacity=".16"></rect><rect width="152" height="36" rx="18" fill="#fff"></rect><text x="76" y="24" text-anchor="middle" class="iso-tag">Registry retires</text></g></g>
+<g class="tag" data-s="4">
+<g transform="matrix(.866 .5 0 1 311.1 324.9)"><rect x="3" y="4" width="138" height="36" rx="18" fill="#0b3b26" opacity=".16"></rect><rect width="138" height="36" rx="18" fill="#fff"></rect><text x="69" y="24" text-anchor="middle" class="iso-tag">Yours to show</text></g></g></svg>
+          <div class="track">
+            <button type="button" class="past" aria-current="step"><i></i><span>Quote</span></button>
+            <button type="button"><i></i><span>Pay</span></button>
+            <button type="button"><i></i><span>Reserve</span></button>
+            <button type="button"><i></i><span>Retire</span></button>
+            <button type="button"><i></i><span>Certificate</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="evidence wrap">
+        <div class="evidence-photo rv"><img src="media/kail.jpg" alt="Pine forest and a waterfall in a mountain valley" loading="lazy"></div>
+        <div>
+          <h2 class="rv">The market forgot small buyers. We didn’t.</h2>
+          <p class="lead rv">In the records we studied, almost half of all retirements were 100 tonnes or less. By volume, they barely register.</p>
+          <div class="vs">
+            <div><b class="num" data-count="48.3" data-end="%">48.3%</b><span>of all retirements</span></div>
+            <div class="vs-bar"><i data-w="48.3%"></i></div>
+            <div><b class="num" data-count="0.2" data-end="%">0.2%</b><span>of all tonnes</span></div>
+            <div class="vs-bar"><i data-w="0.2%"></i></div>
+          </div>
+          <p class="note">Our analysis of 30,410 public Verra records, 2018 to 2026. The exports cover some regions, not the whole market.</p>
+        </div>
+      </section>
+
+      <section class="standing wrap">
+        <div class="tile deep big rv"><h2>Real credits are on the way</h2><a class="btn lime" href="about.html"><span>See what is coming</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h9M8.5 4 12.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        <div class="tile lime rv" style="--d:.08s"><b>1 tonne</b><p>is all you will need to start. No minimum contract, no broker.</p></div>
+        <div class="tile mist rv"><b>4%</b><p>buyer fee, shown inside the price. Sellers pay nothing.</p></div>
+        <div class="tile line rv" style="--d:.08s"><h3>Your name on it</h3><p>Every credit will be retired for you by its registry, and it can never be sold again.</p></div>
+      </section>
+
+    </main>
+
+    <footer>
+      <section class="closing">
+        <video data-clip src="media/solar.mp4" poster="media/solar.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        <div class="closing-in rv">
+          <h2>What does your year weigh?</h2>
+          <a class="btn lime" href="calculator.html"><span>Open the calculator</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h9M8.5 4 12.5 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </section>
+      <div class="foot">
+        <a class="logo" href="index.html" aria-label="CarbonStack, home">
+          <svg class="stack" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path class="l3" d="M16 15 29 21.5 16 28 3 21.5Z" fill="#0b3b26"/><path class="l2" d="M16 9.5 29 16 16 22.5 3 16Z" fill="#1c7c45"/><path class="l1" d="M16 4 29 10.5 16 17 3 10.5Z" fill="#b9e34f"/></svg>
+          CarbonStack
+        </a>
+        <p>Real carbon credits, retired in your name. Sales open at launch.</p>
+        <nav aria-label="Footer">
+          <a href="about.html">About</a>
+          <a href="calculator.html">Calculator</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/motion.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>
