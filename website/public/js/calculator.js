@@ -1,8 +1,5 @@
 // The calculator: question cards, results, commute comparison, and saving.
-import { AIRPORTS, AVERAGE, AVERAGE_TOTAL, BUDGET, CABINS, COMMUTE, PK_AIRPORTS, ROUTES, calc, commuteRow, flightDistance, flightKg, fmt, levers } from './footprint.js'
-import { CATEGORIES, answered, isDone, visible } from './questions.js'
-import { EASE, count, still } from './motion.js'
-
+;(() => {
 const $ = (s, el = document) => el.querySelector(s)
 const $$ = (s, el = document) => [...el.querySelectorAll(s)]
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -26,6 +23,11 @@ let again = false
 async function save() {
   clearTimeout(saveTimer)
   if (!state.name) return
+  if (location.protocol === 'file:') { // opened from a folder: there is no server to save to
+    saved.textContent = 'Kept in this browser only. Start server.py to save it for the admin page.'
+    saved.hidden = false
+    return
+  }
   if (saving) { again = true; return }
   saving = true
   const mine = state
@@ -390,3 +392,4 @@ $$('button', modes).forEach((b) => b.addEventListener('click', () => { mine = b.
 
 draw()
 drawCommute()
+})()

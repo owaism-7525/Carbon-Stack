@@ -1,7 +1,5 @@
 // Admin page: reads the saved entries and shows them with readable answers.
-import { AIRPORTS, CABINS, ROUTES, fmt } from './footprint.js'
-import { CATEGORIES, visible } from './questions.js'
-
+;(() => {
 const $ = (s, el = document) => el.querySelector(s)
 const $$ = (s, el = document) => [...el.querySelectorAll(s)]
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -98,4 +96,8 @@ $('#login form').addEventListener('submit', async (e) => {
   const res = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#password').value }) }).catch(() => null)
   if (res?.ok) { $('#password').value = ''; load() } else wrong.textContent = res?.status === 401 ? 'That password is not right.' : 'Could not sign in. Please try again.'
 })
-load()
+if (location.protocol === 'file:') { // opened from a folder: there is no server to ask
+  $('#login').hidden = false
+  $('#login form').innerHTML = '<p>The admin page needs the server. Run <b>python server.py</b>, then open <b>localhost:8000/admin</b>.</p>'
+} else load()
+})()

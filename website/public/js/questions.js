@@ -1,4 +1,3 @@
-import { CITY } from './footprint.js'
 
 // [value, label, note]
 const o = (v, n, s) => ({ v, n, s })
@@ -16,12 +15,12 @@ const MODES = [
   o('wagon', 'Van, wagon or bus'),
 ]
 
-export const CATEGORIES = [
+const CATEGORIES = [
   {
     id: 'travel',
     name: 'Travel',
     line: 'Commute, trips and flights',
-    image: '/media/island-travel.jpg',
+    image: 'media/island-travel.jpg',
     questions: [
       { id: 'mode', q: 'How do you get to work or campus?', hint: 'Pick the one you use for most of the distance.', opts: [...MODES, o('wfh', 'I stay home')], why: 'Travel is the part of your footprint you can change most easily.' },
       { id: 'bikesize', if: (A) => A.mode === 'bike', q: 'What size is the motorbike?', opts: [o('b70', '70cc', 'About 50 km per litre'), o('b125', '100 to 125cc', 'About 40 km per litre'), o('b150', '150cc or more', 'About 32 km per litre')], why: 'A healthy CD70 does about 50 km per litre in traffic, not the 70 on the showroom sticker.' },
@@ -42,7 +41,7 @@ export const CATEGORIES = [
     id: 'home',
     name: 'Home',
     line: 'Electricity, gas and backup',
-    image: '/media/island-home.jpg',
+    image: 'media/island-home.jpg',
     questions: [
       { id: 'city', q: 'Where do you live?', opts: Object.entries(CITY).map(([v, n]) => o(v, n)), why: 'Your city decides your gas company. Some lose more gas to leaks than others, and that counts.' },
       { id: 'hh', q: 'How many people live at home, with you?', opts: [o(1, 'Just me'), o(2, '2 people'), o(3.5, '3 to 4'), o(5.5, '5 to 6'), o(8, '7 or more')], why: 'Home energy is shared, so your part is the total divided by everyone there.' },
@@ -58,7 +57,7 @@ export const CATEGORIES = [
     id: 'food',
     name: 'Food',
     line: 'Meat, dairy, rice and waste',
-    image: '/media/island-food.jpg',
+    image: 'media/island-food.jpg',
     questions: [
       { id: 'beef', q: 'How often do you eat beef?', hint: 'Nihari, qeema, karahi, burgers.', opts: [o(0, 'Never'), o(1, 'Once a week'), o(2, '2 to 3 times'), o(4, '4 to 6 times'), o(7, 'Every day')], why: 'Beef is the most carbon-heavy food here, at about 60 kg of CO₂e per kg.' },
       { id: 'mutton', q: 'And mutton or goat?', opts: [o(0, 'Never'), o(0.5, 'A few times a month'), o(1, 'Once a week'), o(3, '2 to 4 times a week'), o(6, 'Most days')] },
@@ -73,7 +72,7 @@ export const CATEGORIES = [
     id: 'shopping',
     name: 'Shopping',
     line: 'Clothes, phones and appliances',
-    image: '/media/island-shopping.jpg',
+    image: 'media/island-shopping.jpg',
     questions: [
       { id: 'clothes', q: 'How many new clothes a year?', hint: 'Count shoes, wedding and Eid outfits.', opts: [o(5, 'Under 10'), o(15, '10 to 20'), o(30, '20 to 40'), o(60, 'More than 40')] },
       { id: 'phone', q: 'How often do you buy a new phone?', opts: [o(1, 'Every year'), o(2, 'Every 2 years'), o(3, 'Every 3 to 4 years'), o(5, '5 years or more'), o(0, 'Only second-hand')], why: "Most of a phone's footprint comes from making it, so keeping it longer is the biggest saving." },
@@ -82,6 +81,6 @@ export const CATEGORIES = [
   },
 ]
 
-export const visible = (cat, A) => cat.questions.filter((q) => !q.if || q.if(A))
-export const answered = (q, A) => (q.ok ? !!q.ok(A) : A[q.id] != null)
-export const isDone = (cat, A) => visible(cat, A).every((q) => answered(q, A))
+const visible = (cat, A) => cat.questions.filter((q) => !q.if || q.if(A))
+const answered = (q, A) => (q.ok ? !!q.ok(A) : A[q.id] != null)
+const isDone = (cat, A) => visible(cat, A).every((q) => answered(q, A))

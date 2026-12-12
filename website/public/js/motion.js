@@ -1,8 +1,8 @@
-export const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-export const EASE = 'cubic-bezier(.22, 1, .36, 1)'
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+const EASE = 'cubic-bezier(.22, 1, .36, 1)'
 
 // Number that glides from what it shows now to its new value.
-export function count(el, to, format) {
+function count(el, to, format) {
   const from = el._v || 0
   el._v = to
   cancelAnimationFrame(el._f)

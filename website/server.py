@@ -26,7 +26,8 @@ PUBLIC = ROOT / 'public'
 DATA = Path(os.environ.get('DATA_DIR') or ROOT / 'data') / 'entries.json'
 ENV = ROOT / '.env'
 PAGES = {'/': 'index.html', '/about': 'about.html', '/calculator': 'calculator.html', '/admin': 'admin.html'}
-MOVED = {'/project': '/about', '/services': '/about', '/contact': '/about'}
+MOVED = {'/project': '/about', '/services': '/about', '/contact': '/about',
+         '/index.html': '/', '/about.html': '/about', '/calculator.html': '/calculator', '/admin.html': '/admin'}
 MAX_BODY = 20_000
 MAX_ENTRIES = 50_000
 MAX_NEW_PER_HOUR = 1_000
@@ -276,9 +277,12 @@ def application(env, start_response):
     try:
         path = env.get('PATH_INFO', '/').encode('latin-1').decode('utf-8', 'replace')
         path = path.rstrip('/') or '/'
+        tidy = path in PAGES and env.get('PATH_INFO', '/') not in (path, '')
         if '\0' in path:
             raise Bad('Not found.')
-        if path.startswith('/api/'):
+        if tidy:  # /about/ would break the page's relative links
+            code, headers, body = 301, [('Location', path)], [b'']
+        elif path.startswith('/api/'):
             code, headers, body = send_api(env, method, path)
         elif method in ('GET', 'HEAD'):
             code, headers, body = send_file(env, path)

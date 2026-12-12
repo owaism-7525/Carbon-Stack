@@ -1,6 +1,5 @@
 // Movement shared by every page. The pages are complete without it.
-import { EASE, count, still } from './motion.js'
-
+;(() => {
 const $ = (s, el = document) => el.querySelector(s)
 const $$ = (s, el = document) => [...el.querySelectorAll(s)]
 
@@ -176,3 +175,4 @@ orbs.forEach((b, i) => b.addEventListener('click', () => {
   texts.forEach((t, n) => { t.hidden = n !== i })
   if (!still) texts[i].animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: EASE })
 }))
+})()

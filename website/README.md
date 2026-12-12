@@ -10,6 +10,8 @@ You need Python 3.10 or newer.
 
 Then open http://localhost:8000.
 
+You can also double-click `public/index.html` to look at the pages. Saving entries and the admin page only work through the server.
+
 ## Where things are
 
 | Path | What it is |
@@ -31,5 +33,7 @@ Open `/admin` and sign in with the `ADMIN_PASSWORD` from `.env`. To change it, e
 ## Put it online
 
 Use a host that runs Python and keeps files between restarts, such as PythonAnywhere or a small server. Point it at `application` in `server.py`, as a single process. Hosts that only serve static files cannot save entries. Serve the site over HTTPS.
+
+Set the admin password on the host as an environment variable named `ADMIN_PASSWORD`. It is used instead of `.env`, so the password never goes into git.
 
 Settings, all optional: `PORT`, `HOST`, `DATA_DIR` (where `entries.json` lives) and `ADMIN_PASSWORD`.

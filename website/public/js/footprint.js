@@ -2,11 +2,11 @@
 // Ported from the team's "Pakistan carbon footprint quiz" and
 // "Pakistan commute carbon calculator" artifacts. All values are kg CO2e.
 
-export const num = (v) => Number(v) || 0
+const num = (v) => Number(v) || 0
 
 const SOUTH = ['karachi', 'hyd', 'quetta', 'south']
 
-export const CITY = {
+const CITY = {
   lahore: 'Lahore',
   karachi: 'Karachi',
   isb: 'Islamabad / Rawalpindi',
@@ -44,7 +44,7 @@ const CAR_KG = {
 }
 
 // kg CO2e per passenger-km
-export function modeKg(A, m) {
+function modeKg(A, m) {
   switch (m) {
     case 'bike': return F.petrol(A) / (BIKE_KML[A.bikesize] || 50) + emb(A, 'bike')
     case 'ebike': return 0.03 * F.grid(A) + emb(A, 'ebike')
@@ -68,7 +68,7 @@ const interKg = (A, m) =>
       : m === 'car' ? modeKg(A, 'car')
         : 0
 
-export const ROUTES = {
+const ROUTES = {
   lhe_isb: ['Lahore to Islamabad', 380],
   lhe_fsd: ['Lahore to Faisalabad', 180],
   lhe_mux: ['Lahore to Multan', 340],
@@ -78,7 +78,7 @@ export const ROUTES = {
   other: ['Another route', 0],
 }
 
-export const AIRPORTS = {
+const AIRPORTS = {
   LHE: ['Lahore', 31.5216, 74.4036], KHI: ['Karachi', 24.9065, 67.1608], ISB: ['Islamabad', 33.5491, 72.8256],
   PEW: ['Peshawar', 33.9939, 71.5146], MUX: ['Multan', 30.2032, 71.4191], SKT: ['Sialkot', 32.5356, 74.3639],
   LYP: ['Faisalabad', 31.365, 72.9948], UET: ['Quetta', 30.2514, 66.9378],
@@ -90,8 +90,8 @@ export const AIRPORTS = {
   JFK: ['New York', 40.6413, -73.7781], YYZ: ['Toronto', 43.6777, -79.6248], KUL: ['Kuala Lumpur', 2.7456, 101.7099],
   BKK: ['Bangkok', 13.69, 100.7501], PEK: ['Beijing', 40.0799, 116.6031],
 }
-export const PK_AIRPORTS = ['LHE', 'KHI', 'ISB', 'PEW', 'MUX', 'SKT', 'LYP', 'UET']
-export const CABINS = { eco: 'Economy', prem: 'Premium economy', bus: 'Business', first: 'First' }
+const PK_AIRPORTS = ['LHE', 'KHI', 'ISB', 'PEW', 'MUX', 'SKT', 'LYP', 'UET']
+const CABINS = { eco: 'Economy', prem: 'Premium economy', bus: 'Business', first: 'First' }
 
 // UK DESNZ 2025, kg CO2e per passenger-km, incl. 8% routing uplift and 1.7x non-CO2
 const FLIGHT = {
@@ -100,7 +100,7 @@ const FLIGHT = {
   lh: { eco: 0.117, prem: 0.187, bus: 0.339, first: 0.468 },
 }
 
-export function flightDistance(a, b) {
+function flightDistance(a, b) {
   const p = Math.PI / 180
   const [, la1, lo1] = AIRPORTS[a]
   const [, la2, lo2] = AIRPORTS[b]
@@ -108,7 +108,7 @@ export function flightDistance(a, b) {
   return 2 * 6371 * Math.asin(Math.sqrt(x))
 }
 
-export function flightKg(A, f) {
+function flightKg(A, f) {
   if (!AIRPORTS[f.from] || !AIRPORTS[f.to] || f.from === f.to) return 0
   const d = flightDistance(f.from, f.to)
   const band = d < 700 ? 'dom' : d < 3700 ? 'sh' : 'lh'
@@ -119,13 +119,13 @@ export function flightKg(A, f) {
 const FOOD = { beef: 60, mutton: 40, chicken: 9.9, egg: 4.7, milk: 2.7, rice: 4.45, base: 1.0 }
 
 // average Pakistani, kg a year by category
-export const AVERAGE = { travel: 225, home: 200, food: 845, shopping: 100 }
-export const AVERAGE_TOTAL = 1900
-export const BUDGET = 2000
+const AVERAGE = { travel: 225, home: 200, food: 845, shopping: 100 }
+const AVERAGE_TOTAL = 1900
+const BUDGET = 2000
 
 const UNC = { ground: 0.15, fl: 0.3, home: 0.2, food: 0.4, shopping: 0.5 }
 
-export function calc(A) {
+function calc(A) {
   const commute = A.mode && A.mode !== 'wfh' ? num(A.km) * 2 * num(A.days) * 52 * modeKg(A, A.mode) : 0
   const local = num(A.lkm) * 52 * modeKg(A, A.lmode || 'walk')
   const rkm = A.route === 'other' ? num(A.rkm) : (ROUTES[A.route] || [0, 0])[1]
@@ -162,7 +162,7 @@ export function calc(A) {
 }
 
 // The changes that would save this person the most, largest first.
-export function levers(A) {
+function levers(A) {
   const c = calc(A)
   const out = []
   const add = (text, saved, cat) => { if (saved > 15) out.push({ text, saved, cat }) }
@@ -189,7 +189,7 @@ export function levers(A) {
   return out.sort((x, y) => y.saved - x.saved)
 }
 
-export const fmt = (kg) => (kg >= 1000 ? `${(kg / 1000).toFixed(2)} t` : `${Math.round(kg)} kg`)
+const fmt = (kg) => (kg >= 1000 ? `${(kg / 1000).toFixed(2)} t` : `${Math.round(kg)} kg`)
 
 // ---------------------------------------------------------------------------
 // Commute comparison (fuel and electricity used only, no manufacturing)
@@ -198,7 +198,7 @@ const PRICE = { petrol: 315, diesel: 332, elec: 60 }
 const BURN = { petrol: 2.31, diesel: 2.68, elec: 0.34 }
 
 // q = litres or kWh per vehicle-km, share = people per vehicle
-export const COMMUTE = [
+const COMMUTE = [
   { id: 'walk', n: 'Walk or cycle', q: 0, share: 1, own: true },
   { id: 'ebike', n: 'Electric bike', e: 'elec', q: 0.03, share: 1, own: true },
   { id: 'ebus', n: 'Electric bus', e: 'elec', q: 1.29, share: 40 },
@@ -215,7 +215,7 @@ export const COMMUTE = [
   { id: 'suv', n: 'Diesel SUV', e: 'diesel', q: 1 / 9, share: 1, own: true },
 ]
 
-export function commuteRow(m, km, days) {
+function commuteRow(m, km, days) {
   const year = km * 2 * days * 52
   const per = m.e ? (m.q * BURN[m.e]) / m.share : 0
   return { ...m, perKm: per * 1000, year: year * per, rupees: m.own && m.e ? (year * m.q * PRICE[m.e]) / 12 : m.own ? 0 : null }
